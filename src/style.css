@@ -777,26 +777,42 @@ input::placeholder {
   font-size: 14px;
   line-height: 1.5;
 }
-.turn-countdown {
+.turn-countdown-slot {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  width: fit-content;
+  width: min(100%, 276px);
+  height: 46px;
   margin: 14px auto -8px;
-  padding: 7px 14px;
+}
+.turn-countdown {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  height: 46px;
+  box-sizing: border-box;
+  padding: 7px 10px;
   border: 2px solid #6f7b38;
   border-radius: 999px;
   color: #34432d;
   background: #e6edbb;
   font-variant-numeric: tabular-nums;
 }
+.turn-countdown-slot[aria-hidden="true"] .turn-countdown {
+  visibility: hidden;
+}
 .turn-countdown span {
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 800;
+  white-space: nowrap;
 }
 .turn-countdown strong {
   font: 800 24px/1 var(--display);
+  flex: 0 0 42px;
+  text-align: center;
+  white-space: nowrap;
 }
 .turn-countdown.urgent {
   color: #732f25;

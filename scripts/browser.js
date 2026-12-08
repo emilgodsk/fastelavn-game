@@ -227,14 +227,46 @@ try {
     await turnTimer.getAttribute("data-remaining-ms"),
   );
   assert.ok(firstCountdown > 2000 && firstCountdown <= 3000);
-  await phone.getByRole("button", { name: "Start timing" }).click();
-  await wait(150);
+  const strikeButton = phone.getByRole("button", {
+    name: "STRIKE!",
+    exact: true,
+  });
+  assert.equal(
+    await phone.getByRole("button", { name: "Start timing" }).count(),
+    0,
+  );
+  const timingLayout = () =>
+    phone.evaluate(() =>
+      [
+        document.querySelector(".timing .meter"),
+        document.querySelector(".timing .btn.primary"),
+      ].map((element) => element.getBoundingClientRect().top),
+    );
+  const layoutBefore = await timingLayout();
+  const markerBefore = await phone.locator(".timing .meter i").evaluate((e) =>
+    parseFloat(e.style.left),
+  );
+  await wait(450);
   const secondCountdown = Number(
     await turnTimer.getAttribute("data-remaining-ms"),
   );
   assert.ok(secondCountdown < firstCountdown);
+  const markerAfter = await phone.locator(".timing .meter i").evaluate((e) =>
+    parseFloat(e.style.left),
+  );
+  assert.notEqual(
+    markerAfter,
+    markerBefore,
+    "The strike marker starts automatically.",
+  );
+  const layoutAfter = await timingLayout();
+  assert.deepEqual(
+    layoutAfter,
+    layoutBefore,
+    "Countdown updates must not move the meter or strike button.",
+  );
   await snap(phone, "05-timing");
-  await phone.getByRole("button", { name: "STRIKE!", exact: true }).click();
+  await strikeButton.click();
   await phone.getByRole("heading", { name: "Strike locked!" }).waitFor();
   await host.getByRole("button", { name: "Pause game" }).click();
   await phone.getByRole("heading", { name: "Game paused" }).waitFor();

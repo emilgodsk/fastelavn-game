@@ -158,3 +158,9 @@
 
 - Use the small/dynamic viewport height on phones and disable vertical rubber-band overscroll on the player route. Player pages remain scrollable when content exceeds the viewport, such as the full costume choices.
 - Browser verification: 390 × 844 phone checks confirm the queue pass, live countdown, and results fit without page scrolling, while the longer costume chooser remains scrollable. Full 41-player rehearsals passed in Chromium and WebKit at 60 FPS with no browser errors.
+
+## Automatic strike meter and stable controls
+
+- Start the challenge indicator automatically when its timing panel opens. The phone button now only locks in the strike.
+- Keep a fixed countdown slot and meter/button geometry so the turn timer appearing and changing digits does not shift the strike controls.
+- Browser rehearsals in Chromium and WebKit verify the marker moves automatically, the old **Start timing** control is gone, countdown updates leave the meter and strike button in identical positions, and strike submission still works. Both 41-player rehearsals passed at 60 FPS with no browser errors. Inspected both mobile timing screenshots.

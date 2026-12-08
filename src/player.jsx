@@ -214,6 +214,9 @@ function Timing({ c, turn, w, playerId, fail, online }) {
     }
   }, [c.id, c.started, w.phase]);
   useEffect(() => {
+    if (c.started === null && online) begin();
+  }, [c.id, c.started, turn, online]);
+  useEffect(() => {
     let raf;
     function draw() {
       const ms = frozen
@@ -229,12 +232,16 @@ function Timing({ c, turn, w, playerId, fail, online }) {
     return () => cancelAnimationFrame(raf);
   }, [c.id, begun, frozen, c.started]);
   async function begin() {
+    const startedAt = performance.now();
+    origin.current = startedAt;
+    B(true);
     S(true);
     try {
       const r = await action("begin", { challenge: c.id, turn });
       origin.current = performance.now() - r.elapsed;
       B(true);
     } catch (e) {
+      B(false);
       fail(e.message);
     } finally {
       S(false);
@@ -274,19 +281,25 @@ function Timing({ c, turn, w, playerId, fail, online }) {
         {Number((w.strikeWindowSeconds ?? 6).toFixed(2))} seconds of reaching
         the barrel. If time runs out, your character takes a weak swing.
       </p>
-      {turnRemaining !== null && (
+      <div
+        className="turn-countdown-slot"
+        aria-hidden={turnRemaining === null}
+      >
         <div
           className={
-            "turn-countdown" + (turnRemaining <= 1500 ? " urgent" : "")
+            "turn-countdown" +
+            (turnRemaining !== null && turnRemaining <= 1500 ? " urgent" : "")
           }
           role="timer"
           aria-label="Your turn countdown"
-          data-remaining-ms={Math.ceil(turnRemaining)}
+          data-remaining-ms={Math.ceil(turnRemaining ?? 0)}
         >
           <span>At the barrel · time to strike</span>
-          <strong>{(turnRemaining / 1000).toFixed(1)}s</strong>
+          <strong>
+            {turnRemaining === null ? "0.0" : (turnRemaining / 1000).toFixed(1)}s
+          </strong>
         </div>
-      )}
+      </div>
       <div
         className="meter"
         style={{
@@ -300,9 +313,9 @@ function Timing({ c, turn, w, playerId, fail, online }) {
       <button
         className="btn primary wide"
         disabled={busy || !online || turnRemaining === 0}
-        onClick={begun || frozen ? lock : begin}
+        onClick={lock}
       >
-        {frozen ? "Send locked strike" : begun ? "STRIKE!" : "Start timing"}{" "}
+        {frozen ? "Send locked strike" : "STRIKE!"}{" "}
         <Target />
       </button>
     </section>
