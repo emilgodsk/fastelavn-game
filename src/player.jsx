@@ -10,11 +10,12 @@ import {
   Target,
   LockKeyhole,
 } from "lucide-react";
-import { Avatar, Header, Podium, Tag } from "./common.jsx";
+import { Avatar, FitName, Header, Podium, Tag } from "./common.jsx";
 import { action, browserEntry } from "./net.js";
 import { sound } from "./audio.js";
 import {
   wardrobe,
+  maxPlayerNameLength,
   defaultAvatar,
   randomAvatar,
   palette,
@@ -78,9 +79,9 @@ function Builder({ me, done, fail, online }) {
           <div className="portrait-stage">
             <div className="portrait-ring" />
             <Avatar a={a} size={188} />
-            <span className="portrait-label">
-              {name.trim() || "Your character"}
-            </span>
+            <div className="portrait-label">
+              <FitName>{name.trim() || "Your character"}</FitName>
+            </div>
           </div>
           <div className="two">
             <button
@@ -105,8 +106,9 @@ function Builder({ me, done, fail, online }) {
             <input
               className="display-name-input"
               value={name}
-              onChange={(e) => N(e.target.value)}
-              maxLength={22}
+              onChange={(e) =>
+                N([...e.target.value].slice(0, maxPlayerNameLength).join(""))
+              }
               placeholder="What should we call you?"
               required
               autoComplete="nickname"
@@ -352,7 +354,7 @@ export function Player({ world: w, me, online, error, setError }) {
                 <Flag size={14} /> PLAYER PASS
               </div>
               <div className="player-heading">
-                <h1>{me.name}</h1>
+                <FitName as="h1">{me.name}</FitName>
                 {w.editing && (
                   <button className="btn quiet" onClick={() => E(true)}>
                     <Pencil /> Edit avatar

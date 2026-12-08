@@ -2,6 +2,9 @@ import { randomUUID, randomBytes, createHash, createHmac } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 import {
   defaults,
+  themes,
+  maxPlayerNameLength,
+  validPlayerName,
   limits,
   liveKeys,
   validAvatar,
@@ -45,11 +48,8 @@ const empty = () => ({
 });
 function nameOf(n) {
   ensure(
-    typeof n === "string" &&
-      n.trim().length > 0 &&
-      [...n.trim()].length <= 22 &&
-      !/[\x00-\x1f\x7f]/.test(n),
-    "Choose a name between 1 and 22 characters.",
+    validPlayerName(n),
+    `Choose a name between 1 and ${maxPlayerNameLength} characters.`,
   );
   return n.trim();
 }
@@ -409,7 +409,8 @@ export class Game {
           v >= this.s.queue.length,
           "Capacity must accommodate the current queue.",
         );
-      if (typeof defaults[k] === "boolean")
+      if (k === "theme") ensure(themes.includes(v), "Choose a festival theme.");
+      else if (typeof defaults[k] === "boolean")
         ensure(typeof v === "boolean", "Choose on or off.");
       else {
         const [a, b] = limits[k];
@@ -598,6 +599,7 @@ export class Game {
       joinUrl: s.joinUrl,
       seconds: s.rules.seconds / s.simRate,
       editing: s.settings.editing,
+      theme: s.settings.theme ?? defaults.theme,
     };
   }
   mine(id) {

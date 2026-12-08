@@ -11,6 +11,40 @@ import {
 import { drawAvatar, sprite } from "./avatar.js";
 import { toggleAudio, sound, volume } from "./audio.js";
 import { startScene } from "./scene.js";
+export function FitName({ as: Element = "span", children, className = "" }) {
+  const box = useRef(null);
+  const text = useRef(null);
+  useEffect(() => {
+    const outer = box.current;
+    const inner = text.current;
+    function fit() {
+      inner.style.fontSize = "";
+      const available = outer.clientWidth;
+      const natural = inner.getBoundingClientRect().width;
+      if (available && natural > available) {
+        const size = parseFloat(getComputedStyle(inner).fontSize);
+        inner.style.fontSize = `${Math.floor((size * available * 10) / natural) / 10}px`;
+      }
+    }
+    const observer = new ResizeObserver(fit);
+    observer.observe(outer);
+    fit();
+    let mounted = true;
+    document.fonts.ready.then(() => {
+      if (mounted) fit();
+    });
+    return () => {
+      mounted = false;
+      observer.disconnect();
+    };
+  }, [children]);
+  return (
+    <Element ref={box} className={`fit-name ${className}`}>
+      <span ref={text}>{children}</span>
+    </Element>
+  );
+}
+
 export function Avatar({ a, size = 90, className = "", crown = false }) {
   const ref = useRef(null);
   useEffect(() => {
@@ -182,7 +216,9 @@ export function Podium({ w }) {
               )}
             </div>
             <span className="winner-title">{title}</span>
-            <strong>{id ? w.people[id].name : "Unawarded"}</strong>
+            <FitName as="strong">
+              {id ? w.people[id].name : "Unawarded"}
+            </FitName>
           </div>
         ))}
       </div>
@@ -250,7 +286,10 @@ export function Display({ world: w, online }) {
               <span className="display-status-divider" />
               <Users size={15} /> <b>{n}</b> {n === 1 ? "player" : "players"}
               {phase === "Running" && actor && (
-                <span className="display-current"> · {actor.name} is up</span>
+                <FitName className="display-current">
+                  {" "}
+                  · {actor.name} is up
+                </FitName>
               )}
             </div>
             <Qr world={w} small={qrSmall} />
@@ -272,7 +311,7 @@ export function Display({ world: w, online }) {
                       <span>
                         <Crown size={13} /> CAT QUEEN
                       </span>
-                      <strong>{w.people[w.queen].name}</strong>
+                      <FitName as="strong">{w.people[w.queen].name}</FitName>
                     </div>
                   </div>
                 )}
@@ -283,7 +322,7 @@ export function Display({ world: w, online }) {
                       <span>
                         <Crown size={13} /> CAT KING
                       </span>
-                      <strong>{w.people[w.king].name}</strong>
+                      <FitName as="strong">{w.people[w.king].name}</FitName>
                     </div>
                   </div>
                 )}

@@ -2013,7 +2013,7 @@ summary {
 .king-honour > div {
   min-width: 0;
 }
-.king-honour span {
+.king-honour > div > span {
   display: flex;
   align-items: center;
   gap: 4px;
@@ -2042,10 +2042,85 @@ summary {
     width: 42px !important;
     height: 46px !important;
   }
-  .king-honour span {
+  .king-honour > div > span {
     font-size: 9px;
   }
   .king-honour strong {
     font-size: 18px;
   }
+}
+
+.fit-name {
+  display: block;
+  min-width: 0;
+  white-space: nowrap;
+}
+.fit-name > span {
+  display: inline-block;
+  white-space: nowrap;
+}
+.player-heading .fit-name {
+  flex: 1;
+}
+.player-heading .btn,
+.king-honour .avatar {
+  flex-shrink: 0;
+}
+.winner .fit-name {
+  width: 100%;
+  padding: 0;
+}
+.display-current.fit-name {
+  max-width: 40vw;
+}
+
+:root[data-theme="open-finance"] {
+  --ink: #162446;
+  --paper: #eff5ff;
+  --line: #b7c8e5;
+  --teal: #185e64;
+}
+[data-theme="open-finance"] body {
+  background: #e8f0fd !important;
+}
+[data-theme="open-finance"] .top,
+[data-theme="open-finance"] .display-page,
+[data-theme="open-finance"] .world {
+  background: #101c39;
+}
+[data-theme="open-finance"] .top {
+  border-color: #83e7c2;
+}
+[data-theme="open-finance"] .brand span {
+  color: #a4ffdc;
+}
+[data-theme="open-finance"] .booth,
+[data-theme="open-finance"] .player-card,
+[data-theme="open-finance"] .host-login,
+[data-theme="open-finance"] .desk-panel,
+[data-theme="open-finance"] .podium {
+  background: #f3f7ff;
+  border-color: #93a8cb;
+  box-shadow: 0 4px 0 #18274a30;
+}
+[data-theme="open-finance"] .portrait-stage,
+[data-theme="open-finance"] .player-id,
+[data-theme="open-finance"] .timing,
+[data-theme="open-finance"] .controller-status {
+  background: #e0f5f2;
+  border-color: #91bfc3;
+}
+[data-theme="open-finance"] .btn.primary,
+[data-theme="open-finance"] .ticket-top {
+  background: #9df5d7;
+  color: #142844;
+}
+[data-theme="open-finance"] .king-honour,
+[data-theme="open-finance"] .display-status {
+  background: #101c39f0;
+  color: #e0fff3;
+  border-color: #83e7c2;
+}
+[data-theme="open-finance"] .king-honour > div > span {
+  color: #9df5d7;
 }

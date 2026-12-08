@@ -254,7 +254,16 @@ export const quality = (power) =>
         : power >= 31
           ? "Decent hit"
           : "Weak hit";
+export const maxPlayerNameLength = 32;
+export const validPlayerName = (name) =>
+  typeof name === "string" &&
+  name.trim().length > 0 &&
+  [...name.trim()].length <= maxPlayerNameLength &&
+  !/[\x00-\x1f\x7f]/.test(name);
+export const themes = ["default", "open-finance"];
+
 export const defaults = {
+  theme: "default",
   capacity: 60,
   minutes: 10,
   seconds: 3,
@@ -294,6 +303,7 @@ export const limits = {
   celebration: [0, 100],
 };
 export const liveKeys = [
+  "theme",
   "capacity",
   "music",
   "effects",

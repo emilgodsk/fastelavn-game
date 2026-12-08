@@ -312,50 +312,28 @@ const path = [
   [77, 561],
   [64, 513],
 ];
-function label(c, text, x, y, active, small) {
-  const size = small ? 10 : 14,
-    maxWidth = small ? 94 : 150,
-    lineHeight = size + 2,
-    lines = [];
-  c.font = "700 " + size + 'px "DM Sans", sans-serif';
-  for (const word of text.trim().split(/\s+/)) {
-    let fragments = [word];
-    if (c.measureText(word).width > maxWidth) {
-      fragments = [];
-      let fragment = "";
-      for (const char of Array.from(word)) {
-        if (fragment && c.measureText(fragment + char).width > maxWidth) {
-          fragments.push(fragment);
-          fragment = char;
-        } else fragment += char;
-      }
-      if (fragment) fragments.push(fragment);
-    }
-    for (const fragment of fragments) {
-      const current = lines.at(-1),
-        combined = current ? current + " " + fragment : fragment;
-      if (current && c.measureText(combined).width > maxWidth)
-        lines.push(fragment);
-      else if (current) lines[lines.length - 1] = combined;
-      else lines.push(fragment);
-    }
-  }
-  const width =
-      Math.min(
-        maxWidth,
-        Math.max(...lines.map((line) => c.measureText(line).width)),
-      ) + 12,
-    height = lines.length * lineHeight + 4,
-    top = y - (height + 8) / 2;
-  c.fillStyle = active ? "#ffcd68" : "#233531e8";
+function label(c, text, x, y, active, small, openFinance = false) {
+  const size = small ? 11 : 15;
+  const maxWidth = small ? (active ? 144 : 90) : 150;
+  const font = (px) => `700 ${px}px "DM Sans", sans-serif`;
+  c.font = font(size);
+  const measured = c.measureText(text).width;
+  const fitted = Math.min(size, (size * maxWidth) / Math.max(1, measured));
+  const width = Math.min(measured, maxWidth) + 12;
+  c.fillStyle = openFinance
+    ? active
+      ? "#9df5d7"
+      : "#101c39ed"
+    : active
+      ? "#ffcd68"
+      : "#233531e8";
   c.beginPath();
-  c.roundRect(x - width / 2, top, width, height, 5);
+  c.roundRect(x - width / 2, y - 13, width, 18, 5);
   c.fill();
-  c.fillStyle = active ? "#342f28" : "#fff8df";
+  c.fillStyle = active ? "#172739" : "#fff8df";
+  c.font = font(fitted);
   c.textAlign = "center";
-  lines.forEach((line, i) =>
-    c.fillText(line, x, top + size + 2 + i * lineHeight),
-  );
+  c.fillText(text, x, y - 4 + fitted * 0.34, maxWidth);
 }
 export function startScene(canvas, world, sound) {
   const c = canvas.getContext("2d"),
@@ -380,9 +358,36 @@ export function startScene(canvas, world, sound) {
   staticLayer.width = 1680;
   staticLayer.height = 780;
   const sc = staticLayer.getContext("2d");
+  let paintedTheme;
   function backdrop() {
+    if (!bg.naturalWidth) return;
+    paintedTheme = world.current?.theme ?? "default";
     sc.setTransform(staticLayer.width / W, 0, 0, staticLayer.height / H, 0, 0);
     sc.drawImage(bg, 0, 0, W, H);
+    if (paintedTheme === "open-finance") {
+      sc.fillStyle = "#101b4555";
+      sc.fillRect(0, 0, W, H);
+      sc.fillStyle = "#101c39";
+      sc.beginPath();
+      sc.roundRect(1060, 177, 218, 112, 12);
+      sc.fill();
+      sc.strokeStyle = "#8ff1d1";
+      sc.lineWidth = 2;
+      sc.stroke();
+      sc.fillStyle = "#e0fff3";
+      sc.font = '800 21px "DM Sans", sans-serif';
+      sc.fillText("Open Finance", 1078, 211);
+      const points = [
+        [1079, 260],
+        [1117, 247],
+        [1154, 258],
+        [1196, 235],
+        [1255, 226],
+      ];
+      for (let i = 1; i < points.length; i++)
+        line(sc, ...points[i - 1], ...points[i], "#8ff1d1", 2);
+      for (const [x, y] of points) ellipse(sc, x, y, 4, 4, "#8ff1d1");
+    }
     frame(sc);
   }
   if (bg.complete && bg.naturalWidth) backdrop();
@@ -409,6 +414,7 @@ export function startScene(canvas, world, sound) {
     last = ts;
     const t = ts / 1000,
       s = world.current;
+    if (paintedTheme !== (s?.theme ?? "default")) backdrop();
     const width = canvas.clientWidth,
       height = canvas.clientHeight,
       ratio = Math.min(devicePixelRatio || 1, 2);
@@ -714,7 +720,16 @@ export function startScene(canvas, world, sound) {
     render.sort((a, b) => a.y - b.y);
     for (const a of render) {
       drawAvatar(c, a.a, a.x, a.y, a.h, t, { ...a, reduced });
-      if (a.name) label(c, a.name, a.x, a.y + 13, a.active, n > 25);
+      if (a.name)
+        label(
+          c,
+          a.name,
+          a.x,
+          a.y + 13,
+          a.active,
+          n > 25,
+          s?.theme === "open-finance",
+        );
     }
     for (const p of particles) {
       p.life += dt;

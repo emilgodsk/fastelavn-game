@@ -245,7 +245,7 @@ test("SQLite restart restores queue, costumes, locked turns and committed crowns
 test("Validation and live versus next-game settings", (t) => {
   const g = game(t);
   assert.throws(() => join(g, " ".repeat(5)));
-  assert.throws(() => join(g, "x".repeat(23)));
+  assert.throws(() => join(g, "x".repeat(33)));
   assert.throws(() => g.join("A", { ...defaultAvatar, hat: -1 }));
   assert.throws(() => g.settings({ min: 0 }));
   assert.throws(() => g.settings({ mystery: 1 }));
@@ -354,4 +354,25 @@ test("Host durability adjustments preserve milestones and survive restart", (t) 
   assert.ok(g.s.boards > 0);
   assert.equal(g.s.queue[0], a.id);
   g.close();
+});
+
+test("Player names allow 32 characters on join and edit", (t) => {
+  const g = game(t);
+  const name = "Å".repeat(32);
+  const { id } = join(g, name);
+  assert.equal(g.mine(id).name, name);
+  assert.throws(() => join(g, name + "A"), /32 characters/);
+  g.edit(id, "😀".repeat(32), defaultAvatar);
+  assert.equal(g.mine(id).name, "😀".repeat(32));
+  assert.throws(() => g.edit(id, name + "A", defaultAvatar), /32 characters/);
+});
+
+test("Festival theme is live, validated and retained on reset", (t) => {
+  const g = game(t);
+  assert.equal(g.public().theme, "default");
+  g.settings({ theme: "open-finance" });
+  assert.equal(g.public().theme, "open-finance");
+  assert.throws(() => g.settings({ theme: "unknown" }), /festival theme/);
+  g.reset(false);
+  assert.equal(g.public().theme, "open-finance");
 });

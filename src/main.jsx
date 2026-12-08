@@ -1,4 +1,4 @@
-import React, { lazy, Suspense } from "react";
+import React, { lazy, Suspense, useEffect } from "react";
 const HostController = lazy(() => import("./host/controller.jsx"));
 import { createRoot } from "react-dom/client";
 import "@fontsource/barlow-condensed/700.css";
@@ -22,6 +22,10 @@ document.title =
   "Fastelavn · " + (titles[location.pathname] || "Festival grounds");
 function FestivalApp() {
   const props = useFestival();
+  const theme = props.world?.theme ?? "default";
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
   return location.pathname === "/admin" ? (
     <Admin {...props} />
   ) : ["/join", "/play"].includes(location.pathname) ? (

@@ -12,6 +12,8 @@ const env = await rehearsal(),
   external = [],
   consoleErrors = [];
 mkdirSync(dir, { recursive: true });
+const playerName = "Mira Alexandra Fastelavn Hansen!";
+assert.equal([...playerName].length, 32);
 let browser, controllerBrowser, operator;
 try {
   browser = await chromium.launch({
@@ -96,9 +98,7 @@ try {
   await host.getByLabel("Administrator PIN").fill(env.pin);
   await host.getByRole("button", { name: "Open host desk" }).click();
   await host.getByRole("heading", { name: "Game controls" }).waitFor();
-  await phone
-    .getByLabel("Display name", { exact: true })
-    .fill("Mira Fastelavn");
+  await phone.getByLabel("Display name", { exact: true }).fill(playerName);
   assert.equal(
     await phone
       .getByLabel("Display name", { exact: true })
@@ -126,6 +126,17 @@ try {
     .getByRole("button", { name: "Join the queue", exact: true })
     .click();
   await phone.getByRole("heading", { name: "You’re in the queue!" }).waitFor();
+  await phone.waitForFunction(() => {
+    const heading = document.querySelector(".player-heading .fit-name");
+    const text = heading?.firstElementChild;
+    return (
+      text &&
+      getComputedStyle(text).whiteSpace === "nowrap" &&
+      text.getBoundingClientRect().width <= heading.clientWidth + 1 &&
+      parseFloat(getComputedStyle(text).fontSize) <
+        parseFloat(getComputedStyle(heading).fontSize)
+    );
+  });
   operator = await client(env.url);
   let world, desk;
   operator.on("world", (s) => (world = s));
@@ -140,6 +151,28 @@ try {
     .fill("1100");
   await host.getByRole("button", { name: "Save settings" }).click();
   await display.setViewportSize({ width: 1920, height: 1080 });
+  const theme = host.getByLabel("Festival theme", { exact: true });
+  assert.equal(await theme.inputValue(), "default");
+  await theme.selectOption("open-finance");
+  await host.getByRole("button", { name: "Save settings" }).click();
+  await Promise.all(
+    [display, phone, host].map((page) =>
+      page
+        .locator('html[data-theme="open-finance"]')
+        .waitFor({ state: "attached" }),
+    ),
+  );
+  await display.reload();
+  await display
+    .locator('html[data-theme="open-finance"]')
+    .waitFor({ state: "attached" });
+  await snap(display, "03-open-finance-display");
+  await snap(phone, "03-open-finance-phone");
+  await theme.selectOption("default");
+  await host.getByRole("button", { name: "Save settings" }).click();
+  await display
+    .locator('html[data-theme="default"]')
+    .waitFor({ state: "attached" });
   await wait(5000);
   await snap(display, "03-costumed-queue");
   await display.bringToFront();
@@ -204,14 +237,12 @@ try {
   await phone.getByRole("button", { name: "Save character" }).click();
   await until(() =>
     desk.people.some(
-      (p) => p.name === "Mira Fastelavn" && p.prepared && p.avatar.hat === 1,
+      (p) => p.name === playerName && p.prepared && p.avatar.hat === 1,
     ),
   );
   const other = await mobile.newPage();
   await other.goto(env.url + "/join");
-  await other
-    .getByRole("heading", { name: "Mira Fastelavn", exact: true })
-    .waitFor();
+  await other.getByRole("heading", { name: playerName, exact: true }).waitFor();
   await other.close();
   assert.equal(world.queue.length, 41);
   await host.getByRole("button", { name: "Resume game", exact: true }).click();

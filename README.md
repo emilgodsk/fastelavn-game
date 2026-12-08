@@ -24,6 +24,8 @@ Use **Enable audio** on the shared display, then its **Fullscreen** button. Phon
 
 For development, run `npm run dev` after installing dependencies. This serves Vite, Socket.IO, the QR image and the host desk on the same port. Use the production build on event day.
 
+Choose **Host desk → Settings → Festival theme** and select **default** or **open-finance**. Select **Save settings** to apply the theme to connected screens. The selection is saved for future games.
+
 ## Connect the phones
 
 1. Connect the host to the event LAN. Put phones on the same approved Wi-Fi.

@@ -104,3 +104,9 @@
 ## Display-only audio controls
 - Restricted the audio toggle to the shared display. Player phones and the host desk no longer show the audio control.
 - Browser rehearsal confirms the player controller has no Enable audio button and the shared display retains its audio control; build and full 41-player rehearsal passed without browser errors.
+
+## Longer player names and festival themes
+
+- Raised the display name limit to 32 Unicode code points for joining, editing, and host renaming. Queue tags and player headings fit names on a single line by reducing the font size.
+- Added the saved Festival theme setting with `default` and `open-finance`. The selection updates connected screens and carries over to the next game. Open Finance uses a navy and mint palette with a chart panel on the grounds.
+- The production build and all 20 automated tests passed. The 41-player browser rehearsal verified live theme switching, display refresh, and single-line fitting on the phone at 60 FPS on the shared display. Inspected shared display and phone screenshots of the Open Finance theme with a 32-character player name.

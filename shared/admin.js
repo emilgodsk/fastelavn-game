@@ -1,3 +1,5 @@
+import { maxPlayerNameLength, validPlayerName } from "./game.js";
+
 const must = (value, message) => {
   if (!value) throw Error(message);
 };
@@ -33,11 +35,8 @@ export function admin(g, a) {
     case "rename": {
       const p = g.player(a.id);
       must(
-        typeof a.name === "string" &&
-          a.name.trim().length > 0 &&
-          [...a.name.trim()].length <= 22 &&
-          !/[\x00-\x1f]/.test(a.name),
-        "Choose a name of 1–22 characters.",
+        validPlayerName(a.name),
+        `Choose a name of 1–${maxPlayerNameLength} characters.`,
       );
       p.name = a.name.trim();
       return;

@@ -14,8 +14,9 @@ import {
 import { Avatar, Header, Tag } from "./common.jsx";
 import { action } from "./net.js";
 import { drawBarrelPreview } from "./scene.js";
-import { limits, liveKeys } from "../shared/game.js";
+import { defaults, limits, liveKeys, themes } from "../shared/game.js";
 const settingNames = {
+  theme: "Festival theme",
   capacity: "Maximum players",
   minutes: "Target duration (minutes)",
   seconds: "Strike duration (seconds)",
@@ -38,7 +39,7 @@ const settingNames = {
   autoResume: "Automatically resume after restart",
 };
 function SettingsForm({ host, run }) {
-  const [v, V] = useState({ ...host.settings });
+  const [v, V] = useState({ ...defaults, ...host.settings });
   return (
     <form
       onSubmit={(e) => {
@@ -55,7 +56,17 @@ function SettingsForm({ host, run }) {
               .map(([k, n]) => (
                 <label key={k} className="field">
                   {n}
-                  {typeof v[k] === "boolean" ? (
+                  {k === "theme" ? (
+                    <select
+                      aria-label={n}
+                      value={v.theme}
+                      onChange={(e) => V({ ...v, theme: e.target.value })}
+                    >
+                      {themes.map((theme) => (
+                        <option key={theme}>{theme}</option>
+                      ))}
+                    </select>
+                  ) : typeof v[k] === "boolean" ? (
                     <select
                       value={String(v[k])}
                       onChange={(e) =>
