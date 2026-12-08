@@ -18,7 +18,7 @@ npm start
 | Host desk | [Open administration](http://localhost:3000/admin) |
 | Try a controller | [Open the costume booth](http://localhost:3000/join) |
 
-The server listens on all interfaces at port 3000. The terminal prints the LAN links and the location of the generated six-digit host PIN. Open **data/admin-pin.txt** on the host computer, then enter that PIN at the host desk. The generated PIN persists across restarts. Keep the PIN and data directory on the host.
+The server listens on all interfaces at port 3000. The terminal prints localhost links and the host PIN. Enter that PIN at the host desk. The generated six-digit PIN is also stored in **data/admin-pin.txt** on the host computer. The generated PIN persists across restarts. Keep the PIN and data directory on the host.
 
 Use **Enable audio** on the shared display, then its **Fullscreen** button. Phones start silent. In the host desk, **Settings** has independent music, effect and celebration volumes, plus a screen-shake switch.
 

@@ -28,3 +28,7 @@
 ## Avatar builder navigation
 - Replaced the customization dropdown with visible category buttons showing each current selection. Players can switch between categories and retain their choices.
 - Verified the mobile builder, mixed outfit and headwear selections, and the complete 41-player browser rehearsal.
+
+## Startup output
+- The console prints localhost links and the active host PIN, including when configured through ADMIN_PIN. The advertised phone join URL continues to use the configured network address.
+- Verified startup output with generated and configured PINs.

@@ -373,18 +373,15 @@ setInterval(() => {
   for (const sock of io.sockets.sockets.values())
     if (sock.data.admin) sock.emit("host", diagnostics());
 }, 4000).unref();
-server.listen(port, "0.0.0.0", () =>
+server.listen(port, "0.0.0.0", () => {
+  const local = proto + "://localhost:" + port;
   console.log(
-    "Fastelavn · " +
-      base +
-      "/display\nHost desk · " +
-      base +
-      "/admin\nJoin · " +
-      g.s.joinUrl +
-      "\nHost PIN · " +
-      (process.env.ADMIN_PIN ? "configured in ADMIN_PIN" : pinFile),
-  ),
-);
+    "Fastelavn · " + local + "/display" +
+      "\nHost desk · " + local + "/admin" +
+      "\nJoin · " + local + "/join" +
+      "\nHost PIN · " + pin,
+  );
+});
 function stop() {
   clearInterval(timer);
   g.save();
