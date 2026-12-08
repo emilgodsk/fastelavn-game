@@ -1,5 +1,5 @@
 import { drawAvatar } from "./avatar.js";
-import { defaultAvatar, quality } from "../shared/game.js";
+import { defaultAvatar, quality, swingDurationMs } from "../shared/game.js";
 const W = 1400,
   H = 650,
   BX = 747,
@@ -679,16 +679,19 @@ export function startScene(canvas, world, sound) {
         a.y += (dy * v) / dist;
       }
       let swing = -1;
-      if (s.actor?.id === id)
+      if (s.actor?.id === id) {
+        const swingStart = Math.max(
+          s.actor.start,
+          s.actor.contact - swingDurationMs / (s.tempo || 1),
+        );
         swing = Math.max(
           0,
           Math.min(
             1,
-            ((s.pausedAt || now) - s.actor.start) /
-              (s.actor.contact - s.actor.start),
+            ((s.pausedAt || now) - swingStart) / (s.actor.contact - swingStart),
           ),
         );
-      else if (hitting) swing = 1;
+      } else if (hitting) swing = 1;
       const batBlend =
         s.actor?.id === id
           ? Math.min(1, swing * 4)

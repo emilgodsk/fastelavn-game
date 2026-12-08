@@ -151,10 +151,10 @@ try {
     .fill("1100");
   await host.getByRole("button", { name: "Save settings" }).click();
   await display.setViewportSize({ width: 1920, height: 1080 });
+  await host.getByRole("button", { name: "Game", exact: true }).click();
   const theme = host.getByLabel("Festival theme", { exact: true });
   assert.equal(await theme.inputValue(), "default");
   await theme.selectOption("open-finance");
-  await host.getByRole("button", { name: "Save settings" }).click();
   await Promise.all(
     [display, phone, host].map((page) =>
       page
@@ -169,7 +169,6 @@ try {
   await snap(display, "03-open-finance-display");
   await snap(phone, "03-open-finance-phone");
   await theme.selectOption("default");
-  await host.getByRole("button", { name: "Save settings" }).click();
   await display
     .locator('html[data-theme="default"]')
     .waitFor({ state: "attached" });
@@ -198,7 +197,7 @@ try {
   );
   await snap(host, "04-host-desk");
   await host.getByRole("button", { name: "Start game", exact: true }).click();
-  await phone.getByRole("button", { name: "Start timing" }).click();
+  await phone.getByText(/within 6 seconds of reaching the barrel/).waitFor();
   await until(() => world?.actor?.id === world?.queue?.[0], 10000);
   const turnTimer = phone.getByRole("timer", {
     name: "Your turn countdown",
@@ -207,7 +206,9 @@ try {
   const firstCountdown = Number(
     await turnTimer.getAttribute("data-remaining-ms"),
   );
-  await wait(100);
+  assert.ok(firstCountdown > 5000 && firstCountdown <= 6000);
+  await phone.getByRole("button", { name: "Start timing" }).click();
+  await wait(150);
   const secondCountdown = Number(
     await turnTimer.getAttribute("data-remaining-ms"),
   );

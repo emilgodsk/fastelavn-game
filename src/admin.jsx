@@ -16,12 +16,11 @@ import { action } from "./net.js";
 import { drawBarrelPreview } from "./scene.js";
 import { defaults, limits, liveKeys, themes } from "../shared/game.js";
 const settingNames = {
-  theme: "Festival theme",
   capacity: "Maximum players",
   minutes: "Target duration (minutes)",
   seconds: "Strike duration (seconds)",
   window: "Preparation positions",
-  grace: "Preparation opportunity (seconds)",
+  grace: "Time to strike at the barrel (seconds)",
   min: "Minimum power (%)",
   automatic: "Automatic power (%)",
   speed: "Indicator speed multiplier",
@@ -44,7 +43,11 @@ function SettingsForm({ host, run }) {
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        run("settings", { values: v });
+        run("settings", {
+          values: Object.fromEntries(
+            Object.keys(settingNames).map((key) => [key, v[key]]),
+          ),
+        });
       }}
     >
       {[false, true].map((l) => (
@@ -56,17 +59,7 @@ function SettingsForm({ host, run }) {
               .map(([k, n]) => (
                 <label key={k} className="field">
                   {n}
-                  {k === "theme" ? (
-                    <select
-                      aria-label={n}
-                      value={v.theme}
-                      onChange={(e) => V({ ...v, theme: e.target.value })}
-                    >
-                      {themes.map((theme) => (
-                        <option key={theme}>{theme}</option>
-                      ))}
-                    </select>
-                  ) : typeof v[k] === "boolean" ? (
+                  {typeof v[k] === "boolean" ? (
                     <select
                       value={String(v[k])}
                       onChange={(e) =>
@@ -473,6 +466,20 @@ export function Admin({ world: w, host: h, online, error, setError }) {
                         </button>
                       </>
                     )}
+                    <label className="game-theme">
+                      <span>Festival theme</span>
+                      <select
+                        aria-label="Festival theme"
+                        value={w.theme ?? defaults.theme}
+                        onChange={(e) =>
+                          run("settings", { values: { theme: e.target.value } })
+                        }
+                      >
+                        {themes.map((theme) => (
+                          <option key={theme}>{theme}</option>
+                        ))}
+                      </select>
+                    </label>
                   </div>
                   <h3>New lobby</h3>
                   <p>

@@ -2,6 +2,7 @@ import { randomUUID, randomBytes, createHash, createHmac } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 import {
   defaults,
+  swingDurationMs,
   themes,
   maxPlayerNameLength,
   validPlayerName,
@@ -225,7 +226,8 @@ export class Game {
         c.id === challenge &&
         p.turn === turn &&
         c.turn === turn &&
-        now <= c.expires,
+        now <= c.expires &&
+        (s.actor?.id !== id || now < s.actor.contact),
       "This preparation window has closed.",
     );
     return p;
@@ -499,11 +501,22 @@ export class Game {
     else {
       s.next =
         now +
-        (title ? 3200 : Math.max(500, s.rules.seconds * 1000 - 1100)) /
+        (title
+          ? 3200
+          : Math.max(500, s.rules.seconds * 1000 - swingDurationMs)) /
           s.simRate;
       this.prepare(now);
     }
     return true;
+  }
+  turnDuration(player) {
+    const { rules, simRate } = this.s;
+    return (player.locked ? swingDurationMs : rules.grace * 1000) / simRate;
+  }
+  contactEstimate() {
+    const { actor, people, queue, next } = this.s;
+    const player = people[queue[0]];
+    return player ? (actor?.contact ?? next + this.turnDuration(player)) : null;
   }
   tick(now = Date.now()) {
     const s = this.s;
@@ -516,6 +529,8 @@ export class Game {
       }
     }
     if (s.phase !== "Running" || !s.queue.length) return changed;
+    if (s.actor && now >= s.actor.contact)
+      return this.resolve(s.actor.id, s.people[s.actor.id].turn, now);
     for (const id of s.queue.slice(0, s.rules.window)) {
       const p = s.people[id],
         c = p.c;
@@ -543,16 +558,10 @@ export class Game {
       }
     }
     const p = s.people[s.queue[0]];
-    if (s.actor && now >= s.actor.contact) {
-      return this.resolve(p.id, p.turn, now);
-    }
-    if (
-      !s.actor &&
-      now >= s.next &&
-      (p.locked ||
-        now >= (p.c?.issued ?? 0) + (s.rules.grace * 1000) / s.simRate)
-    ) {
-      s.actor = { id: p.id, start: now, contact: now + 1100 / s.simRate };
+    if (!s.actor && now >= s.next) {
+      const contact = now + this.turnDuration(p);
+      if (p.c && !p.bot) p.c.expires = Math.max(p.c.expires, contact);
+      s.actor = { id: p.id, start: now, contact };
       changed = true;
     }
     return changed;
@@ -598,6 +607,7 @@ export class Game {
       now,
       joinUrl: s.joinUrl,
       seconds: s.rules.seconds / s.simRate,
+      strikeWindowSeconds: s.rules.grace / s.simRate,
       editing: s.settings.editing,
       theme: s.settings.theme ?? defaults.theme,
     };

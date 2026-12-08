@@ -2124,3 +2124,15 @@ summary {
 [data-theme="open-finance"] .king-honour > div > span {
   color: #9df5d7;
 }
+
+.game-theme {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.timing .strike-instructions {
+  margin-top: 6px;
+  color: #4c5c53;
+}

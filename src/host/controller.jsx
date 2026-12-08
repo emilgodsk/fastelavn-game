@@ -55,21 +55,10 @@ export default function HostController() {
       const send = (target, type, data) =>
         socket.emit("host-send", { target, event: type, data });
       function diagnostics() {
-        const s = game.s,
-          front = s.people[s.queue[0]];
-        const contactEstimate = front
-          ? s.actor?.contact ||
-            Math.max(
-              s.next,
-              front.locked
-                ? 0
-                : (front.c?.issued || 0) + (s.rules.grace * 1000) / s.simRate,
-            ) +
-              1100 / s.simRate
-          : null;
+        const s = game.s;
         return {
           phase: s.phase,
-          contactEstimate,
+          contactEstimate: game.contactEstimate(),
           firstPassRemaining: s.first.length,
           settings: s.settings,
           rules: s.rules,

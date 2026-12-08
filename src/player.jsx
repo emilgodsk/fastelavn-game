@@ -258,7 +258,7 @@ function Timing({ c, turn, w, playerId, fail, online }) {
   }
   const turnRemaining =
     w.actor?.id === playerId
-      ? Math.max(0, w.actor.contact - (clock + w.clock))
+      ? Math.max(0, w.actor.contact - Math.max(w.now, clock + w.clock))
       : null;
   return (
     <section className="timing">
@@ -267,14 +267,21 @@ function Timing({ c, turn, w, playerId, fail, online }) {
       </span>
       <h2>Get ready!</h2>
       <p>Stop the marker inside the striped green zone.</p>
+      <p className="strike-instructions">
+        Lock in your hit before your turn, or within{" "}
+        {Number((w.strikeWindowSeconds ?? 6).toFixed(2))} seconds of reaching
+        the barrel. If time runs out, your character takes a weak swing.
+      </p>
       {turnRemaining !== null && (
         <div
-          className={"turn-countdown" + (turnRemaining < 450 ? " urgent" : "")}
+          className={
+            "turn-countdown" + (turnRemaining <= 1500 ? " urgent" : "")
+          }
           role="timer"
           aria-label="Your turn countdown"
           data-remaining-ms={Math.ceil(turnRemaining)}
         >
-          <span>Your turn — strike now</span>
+          <span>At the barrel · time to strike</span>
           <strong>{(turnRemaining / 1000).toFixed(1)}s</strong>
         </div>
       )}
@@ -290,7 +297,7 @@ function Timing({ c, turn, w, playerId, fail, online }) {
       </div>
       <button
         className="btn primary wide"
-        disabled={busy || !online}
+        disabled={busy || !online || turnRemaining === 0}
         onClick={begun || frozen ? lock : begin}
       >
         {frozen ? "Send locked strike" : begun ? "STRIKE!" : "Start timing"}{" "}
@@ -369,9 +376,13 @@ export function Player({ world: w, me, online, error, setError }) {
                   </Tag>
                   <p>
                     {w.phase === "Running"
-                      ? "About " +
-                        Math.ceil(Math.max(0, pos - 1) * w.seconds) +
-                        " seconds to the barrel"
+                      ? w.actor?.id === me.id
+                        ? "At the barrel"
+                        : pos === 1
+                          ? "You’re next at the barrel"
+                          : "About " +
+                            Math.ceil(Math.max(0, pos - 1) * w.seconds) +
+                            " seconds to the barrel"
                       : w.phase === "Lobby"
                         ? "Waiting for the host to start"
                         : w.phase === "Paused"

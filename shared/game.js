@@ -262,6 +262,8 @@ export const validPlayerName = (name) =>
   !/[\x00-\x1f\x7f]/.test(name);
 export const themes = ["default", "open-finance"];
 
+export const swingDurationMs = 1100;
+
 export const defaults = {
   theme: "default",
   capacity: 60,

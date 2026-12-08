@@ -111,20 +111,30 @@ test("An edit retains position, turn, locked strike and statistics", (t) => {
   hit(g);
   assert.equal(g.mine(p.id).stats.count, 1);
 });
-test("Small queues have preparation time, then an automatic weak hit", (t) => {
-  const g = game(t),
-    a = join(g);
+test("An unprepared player gets six seconds at the barrel before an automatic hit", (t) => {
+  const g = game(t);
+  const a = join(g);
   g.start(zero);
-  g.tick(zero + 5999);
+  const atBarrel = g.s.next;
+  assert.equal(g.contactEstimate(), atBarrel + 6000);
+  g.tick(atBarrel - 1);
   assert.equal(g.s.actor, null);
-  g.tick(zero + 6000);
+  g.tick(atBarrel);
+  const { c, turn } = g.mine(a.id);
+  g.begin(a.id, c.id, turn, atBarrel);
   assert.equal(g.s.actor.id, a.id);
-  g.tick(zero + 7100);
+  assert.equal(g.s.actor.contact, atBarrel + 6000);
+  g.tick(atBarrel + 5999);
+  assert.equal(g.s.hits, 0);
+  assert.throws(
+    () => g.submit(a.id, c.id, turn, 6000, atBarrel + 6000),
+    /window has closed/,
+  );
+  g.tick(atBarrel + 6000);
   assert.equal(g.s.event.auto, true);
   assert.equal(g.s.event.power, 10);
-  g.tick(zero + 11000);
-  assert.equal(g.s.actor, null);
 });
+
 test("Milestones are independent, unique, first-pass protected and exactly once", (t) => {
   const g = game(t);
   g.settings({ durability: 5 });
@@ -289,7 +299,7 @@ test("Expired simulated challenges fall back without stopping progression", (t) 
   g.demo(10, zero);
   g.start(zero);
   g.tick(zero + 200000);
-  g.tick(zero + 201200);
+  g.tick(zero + 206000);
   assert.equal(g.s.hits, 1);
   assert.equal(g.s.event.auto, true);
 });

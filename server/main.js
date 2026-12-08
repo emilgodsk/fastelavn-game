@@ -120,20 +120,9 @@ if (process.argv.includes("--dev")) {
 }
 function diagnostics() {
   const s = g.s;
-  const front = s.people[s.queue[0]];
-  const contactEstimate = front
-    ? s.actor?.contact ||
-      Math.max(
-        s.next,
-        front.locked
-          ? 0
-          : (front.c?.issued || 0) + (s.rules.grace * 1000) / s.simRate,
-      ) +
-        1100 / s.simRate
-    : null;
   return {
     phase: s.phase,
-    contactEstimate,
+    contactEstimate: g.contactEstimate(),
     firstPassRemaining: s.first.length,
     settings: s.settings,
     rules: s.rules,

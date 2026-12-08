@@ -110,3 +110,9 @@
 - Raised the display name limit to 32 Unicode code points for joining, editing, and host renaming. Queue tags and player headings fit names on a single line by reducing the font size.
 - Added the saved Festival theme setting with `default` and `open-finance`. The selection updates connected screens and carries over to the next game. Open Finance uses a navy and mint palette with a chart panel on the grounds.
 - The production build and all 20 automated tests passed. The 41-player browser rehearsal verified live theme switching, display refresh, and single-line fitting on the phone at 60 FPS on the shared display. Inspected shared display and phone screenshots of the Open Finance theme with a 32-character player name.
+
+## Game tab theme control and strike window
+
+- Moved Festival theme to the Game tab beside End game. Selecting a theme applies it immediately.
+- The active turn starts as soon as the player is called to the barrel. An unprepared player gets six seconds by default to submit a hit, with a phone countdown visible before opening the timing meter. Prepared strikes retain the short animation, and missed turns fall back to a weak hit at the deadline.
+- The build, 20 automated tests, 41-player browser rehearsal, and 60-player browser-host rehearsal passed. Inspected the phone screenshot with the active countdown and instructions.
