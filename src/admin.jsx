@@ -308,7 +308,7 @@ function GameOverview({ world, host, run }) {
   );
 }
 export function Admin({ world: w, host: h, online, error, setError }) {
-  const [pin, P] = useState(""),
+  const [pin, P] = useState("1234"),
     [tab, T] = useState("Game"),
     [msg, M] = useState(""),
     [url, U] = useState(""),

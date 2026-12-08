@@ -169,7 +169,8 @@ test("Browser-host tunnel starts the relay and prints a usable host key", async 
     output,
     /Host page · https:\/\/festival-host\.trycloudflare\.com\/host/,
   );
-  const key = output.match(/Host key · ([a-f0-9]{48})/)?.[1];
+  const key = output.match(/\/host#key=([a-f0-9]{48})/)?.[1];
+  assert.match(output, /Admin PIN · 1234/);
   assert.ok(key);
   socket = io("http://127.0.0.1:" + port, {
     forceNew: true,

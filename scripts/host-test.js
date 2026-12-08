@@ -8,7 +8,7 @@ import { io } from "socket.io-client";
 import assert from "node:assert/strict";
 import { defaultAvatar } from "../shared/game.js";
 const key = "host-key-test-123456",
-  pin = "246810";
+  pin = "1234";
 const listener = createServer();
 listener.listen(0, "127.0.0.1");
 await once(listener, "listening");
@@ -60,9 +60,9 @@ try {
     page.on("pageerror", (error) => pageErrors.push(error.message)),
   );
   host.on("pageerror", (error) => pageErrors.push(error.message));
-  await host.goto(url + "/host");
-  await host.getByLabel("Relay host key").fill(key);
-  await host.getByLabel("Admin PIN").fill(pin);
+  await host.goto(url + "/host#key=" + key);
+  assert.equal(await host.getByLabel("Relay host key").count(), 0);
+  assert.equal(await host.getByLabel("Admin PIN").inputValue(), "1234");
   await host.getByRole("button", { name: "Start hosting" }).click();
   await host.getByText("Hosting is active.", { exact: false }).waitFor();
   await host.screenshot({
@@ -148,8 +148,7 @@ try {
   await call(p.s, "strike", { challenge: c.id, turn: c.turn, elapsed: 0 });
   await wait(() => p.me?.locked);
   await host.reload();
-  await host.getByLabel("Relay host key").fill(key);
-  await host.getByLabel("Admin PIN").fill(pin);
+  assert.equal(await host.getByLabel("Relay host key").count(), 0);
   await host.getByRole("button", { name: "Start hosting" }).click();
   await host.getByText("Hosting is active.", { exact: false }).waitFor();
   await wait(() => world?.phase === "Paused");

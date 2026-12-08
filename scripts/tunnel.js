@@ -85,8 +85,10 @@ function publish() {
   published = true;
   clearTimeout(timeout);
   console.log("\nFastelavn is ready");
-  console.log("Host page · " + publicUrl + "/host");
-  console.log("Host key · " + relayKey);
+  console.log(
+    "Host page · " + publicUrl + "/host#key=" + encodeURIComponent(relayKey),
+  );
+  console.log("Admin PIN · 1234");
   console.log("Join page · " + publicUrl + "/join");
   console.log("Keep this terminal open. Press Ctrl+C to stop.");
 }

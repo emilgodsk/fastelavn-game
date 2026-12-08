@@ -18,7 +18,7 @@ npm start
 | Host desk | [Open administration](http://localhost:3000/admin) |
 | Try a controller | [Open the costume booth](http://localhost:3000/join) |
 
-The server listens on all interfaces at port 3000. The terminal prints localhost links and the host PIN. Enter that PIN at the host desk. The generated six-digit PIN is also stored in **data/admin-pin.txt** on the host computer. The generated PIN persists across restarts. Keep the PIN and data directory on the host.
+The server listens on all interfaces at port 3000. The terminal prints localhost links and the host PIN. Enter that PIN at the host desk. A new installation uses PIN **1234**, stored in **data/admin-pin.txt** on the host computer. Existing PIN files remain in effect. Keep the PIN and data directory on the host.
 
 Use **Enable audio** on the shared display, then its **Fullscreen** button. Phones start silent. In the host desk, **Settings** has independent music, effect and celebration volumes, plus a screen-shake switch.
 
@@ -136,7 +136,7 @@ After installing and building the app and installing `cloudflared`, stop any ser
 npm run host:tunnel
 ```
 
-Wait for **Fastelavn is ready**, then open the printed **Host page** on the host computer, enter the printed **Host key**, and choose an admin PIN. Keep the host page and terminal open. The QR code displays the public join address. Press Ctrl+C to stop the relay and tunnel. You may set `RELAY_HOST_KEY` to use your own key.
+Wait for **Fastelavn is ready**, then open the printed **Host page** on the host computer, and select **Start hosting**. The default admin PIN is **1234**. Keep the host page and terminal open. The QR code displays the public join address. Press Ctrl+C to stop the relay and tunnel. You may set `RELAY_HOST_KEY` to use your own key.
 
 ### Run the relay locally
 
@@ -145,13 +145,13 @@ npm run build
 RELAY_HOST_KEY='choose-a-long-random-secret' npm run relay
 ```
 
-Open `http://localhost:3000/host` on the host computer. Enter the same relay host key and choose an admin PIN of at least six characters. After hosting starts, use the links to open the display, host desk, or join as a player. Enter the chosen PIN in the host desk. The host page must remain open and connected for the game to run.
+Open `http://localhost:3000/host` on the host computer. Enter the same relay host key and use the default admin PIN **1234** or choose another PIN of at least four characters. After hosting starts, use the links to open the display, host desk, or join as a player. Enter the chosen PIN in the host desk. The host page must remain open and connected for the game to run.
 
 ### Host the relay publicly
 
 Any service that runs a long-lived Node.js 24 process with Socket.IO and WebSocket support can run the relay. For example, on a Render Web Service connected to this repository, select Node 24, use `npm ci && npm run build` as the build command and `npm run relay` as the start command. Set a strong, unique `RELAY_HOST_KEY` environment variable of at least 16 characters. Render supplies `PORT`. Open the resulting **HTTPS** address with `/host` on the host computer. The display QR uses that same public address.
 
-The relay can restart without storing the game. When its connection drops, the host pauses the game and tries to reconnect. The host desk can resume after the host and players reconnect. Refreshing or reopening the host page requires the host key and a chosen admin PIN again. Use the same browser, computer and public origin to recover the saved game. A different public hostname has separate browser storage.
+The relay can restart without storing the game. When its connection drops, the host pauses the game and tries to reconnect. The host desk can resume after the host and players reconnect. For a Quick Tunnel, the host key is included in the printed host link and remembered in the host tab for refreshes. Keep the host link private and share the join link with players. Use the same browser, computer and public origin to recover the saved game. A different public hostname has separate browser storage.
 
 Browser storage is controlled by the browser. Clearing site data, using private browsing, or losing the host computer can remove the saved game. Keep the host computer awake, keep its host page open, and allow the browser to retain site data. Test your browser's background-tab behavior and the event network before playing. This mode needs a continuous connection between host and relay, and it cannot run offline.
 

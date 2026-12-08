@@ -7,8 +7,19 @@ import { Brand } from "../common.jsx";
 const socket = io({ autoConnect: false });
 const stateKey = "fastelavn.host.game.v1";
 export default function HostController() {
-  const [key, setKey] = useState("");
-  const [pin, setPin] = useState("");
+  const [key, setKey] = useState(() => {
+    const fromLink = new URLSearchParams(location.hash.slice(1)).get("key");
+    if (fromLink) {
+      sessionStorage.setItem("fastelavn.relayKey", fromLink);
+      history.replaceState(null, "", location.pathname + location.search);
+      return fromLink;
+    }
+    return sessionStorage.getItem("fastelavn.relayKey") || "";
+  });
+  const [showKey, setShowKey] = useState(
+    () => !sessionStorage.getItem("fastelavn.relayKey"),
+  );
+  const [pin, setPin] = useState("1234");
   const [message, setMessage] = useState("");
   const [connected, setConnected] = useState(false);
   const control = useRef(null);
@@ -23,9 +34,9 @@ export default function HostController() {
 
   function start(event) {
     event.preventDefault();
-    if (key.length < 16 || pin.length < 6) {
+    if (key.length < 16 || pin.length < 4) {
       setMessage(
-        "Enter the relay host key and an admin PIN of at least six characters.",
+        "Enter the relay host key and an admin PIN of at least four characters.",
       );
       return;
     }
@@ -112,9 +123,11 @@ export default function HostController() {
             active = false;
             setConnected(false);
             setMessage(result?.error || "Could not connect to relay.");
+            if (result?.error === "Incorrect host key.") setShowKey(true);
             socket.disconnect();
             return;
           }
+          sessionStorage.setItem("fastelavn.relayKey", key);
           active = true;
           setConnected(true);
           setMessage("Hosting is active. Keep this page open while playing.");
@@ -288,20 +301,22 @@ export default function HostController() {
           </p>
           {!connected && (
             <form onSubmit={start}>
-              <label className="field">
-                Relay host key
-                <input
-                  type="password"
-                  value={key}
-                  onChange={(e) => setKey(e.target.value)}
-                  required
-                />
-              </label>
+              {showKey && (
+                <label className="field">
+                  Relay host key
+                  <input
+                    type="password"
+                    value={key}
+                    onChange={(e) => setKey(e.target.value)}
+                    required
+                  />
+                </label>
+              )}
               <label className="field">
                 Admin PIN
                 <input
                   type="password"
-                  minLength={6}
+                  minLength={4}
                   value={pin}
                   onChange={(e) => setPin(e.target.value)}
                   required

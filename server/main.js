@@ -6,7 +6,7 @@ import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import os from "node:os";
-import { randomInt, timingSafeEqual } from "node:crypto";
+import { timingSafeEqual } from "node:crypto";
 import QRCode from "qrcode";
 import { Game, hash } from "./engine.js";
 import { admin } from "../shared/admin.js";
@@ -16,7 +16,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), ".."),
 mkdirSync(dir, { recursive: true, mode: 0o700 });
 const pinFile = resolve(dir, "admin-pin.txt");
 if (!process.env.ADMIN_PIN && !existsSync(pinFile))
-  writeFileSync(pinFile, String(randomInt(100000, 1000000)), { mode: 0o600 });
+  writeFileSync(pinFile, "1234", { mode: 0o600 });
 const pin = process.env.ADMIN_PIN || readFileSync(pinFile, "utf8").trim();
 const g = new Game(resolve(dir, "festival.sqlite"));
 const tls = process.env.TLS_CERT && process.env.TLS_KEY,

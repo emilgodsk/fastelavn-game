@@ -67,3 +67,8 @@
 ## Tunnel startup output
 - The browser-host tunnel prints its host URL, host key and join URL after Cloudflare registers a connection and the relay starts. Cloudflare warnings and errors remain visible.
 - Ran the actual npm command with the official cloudflared binary, verified Cloudflare registered the tunnel, and joined a public game from a separate browser. Installed a local copy of cloudflared in the ignored data/bin directory for this computer.
+
+## Simplified hosting
+- Quick Tunnel host links carry the relay key automatically, so hosts no longer need to enter it. The join link stays separate.
+- Set 1234 as the default admin PIN for browser hosts and new SQLite installations. Existing SQLite PIN files remain unchanged.
+- Verified the default PIN and key-free host flow with the 40-client browser-host rehearsal and all 18 automated tests.
