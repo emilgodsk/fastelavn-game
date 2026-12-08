@@ -317,16 +317,13 @@ const financePalettes = {
     shade: "#101b4555",
     panel: "#101c39",
     highlight: "#9df5d7",
-    chart: ["#8ff1d1", "#8ff1d1"],
+    chart: "#8ff1d1",
     ink: "#e0fff3",
   },
   "open-finance-mastercard": {
     shade: "#3d1c1538",
     panel: "#211b19",
     highlight: "#f79e1b",
-    chart: ["#eb001b", "#f79e1b"],
-    ink: "#fff3e7",
-    subtitle: "Mastercard",
   },
 };
 function label(c, text, x, y, active, small, palette) {
@@ -381,6 +378,8 @@ export function startScene(canvas, world, sound) {
     if (palette) {
       sc.fillStyle = palette.shade;
       sc.fillRect(0, 0, W, H);
+    }
+    if (palette?.chart) {
       sc.fillStyle = palette.panel;
       sc.beginPath();
       sc.roundRect(1060, 177, 218, 112, 12);
@@ -391,11 +390,6 @@ export function startScene(canvas, world, sound) {
       sc.fillStyle = palette.ink;
       sc.font = '800 21px "DM Sans", sans-serif';
       sc.fillText("Open Finance", 1078, 206);
-      if (palette.subtitle) {
-        sc.font = '700 13px "DM Sans", sans-serif';
-        sc.fillStyle = palette.highlight;
-        sc.fillText(palette.subtitle, 1078, 224);
-      }
       const points = [
         [1079, 267],
         [1117, 252],
@@ -403,12 +397,9 @@ export function startScene(canvas, world, sound) {
         [1196, 239],
         [1255, 230],
       ];
-      const chart = sc.createLinearGradient(1079, 0, 1255, 0);
-      chart.addColorStop(0, palette.chart[0]);
-      chart.addColorStop(1, palette.chart[1]);
       for (let i = 1; i < points.length; i++)
-        line(sc, ...points[i - 1], ...points[i], chart, 3);
-      for (const [x, y] of points) ellipse(sc, x, y, 4, 4, chart);
+        line(sc, ...points[i - 1], ...points[i], palette.chart, 3);
+      for (const [x, y] of points) ellipse(sc, x, y, 4, 4, palette.chart);
     }
     frame(sc);
   }

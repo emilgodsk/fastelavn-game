@@ -121,3 +121,5 @@
 
 - Added `open-finance-mastercard` to the Game tab’s Festival theme selector. It uses Mastercard’s red, orange, and gold with charcoal headers, warm player panels, and a matching chart on the festival grounds.
 - The production build and all 20 automated tests passed. The 41-player browser rehearsal passed at 60 FPS and verified live switching and display refresh. Inspected shared display and phone screenshots.
+
+- Removed the chart and title box from the Mastercard variant's shared display. Built the app and inspected a screenshot showing the unobstructed grounds with the Mastercard palette applied.
