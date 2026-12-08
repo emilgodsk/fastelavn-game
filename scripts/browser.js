@@ -67,6 +67,17 @@ try {
   await display.getByRole("button", { name: "Mute audio" }).waitFor();
   await display.evaluate(() => document.fonts.ready);
   await wait(300);
+  const address = display.locator(".join-url");
+  await address.waitFor();
+  assert.equal(await address.textContent(), env.url + "/join");
+  assert.equal(
+    await address.evaluate((e) => getComputedStyle(e).whiteSpace),
+    "nowrap",
+  );
+  assert.equal(
+    await address.evaluate((e) => e.scrollWidth <= e.clientWidth),
+    true,
+  );
   await snap(display, "01-lobby");
   const pass = PNG.sync.read(await display.locator(".join-pass").screenshot());
   assert.equal(
@@ -146,7 +157,12 @@ try {
     .getByRole("progressbar", { name: "Barrel durability remaining" })
     .waitFor();
   await until(() => desk.damage === desk.max * 0.5);
-  await host.waitForFunction(() => document.querySelector('[aria-label="Barrel durability remaining"]')?.getAttribute("aria-valuenow") === "50");
+  await host.waitForFunction(
+    () =>
+      document
+        .querySelector('[aria-label="Barrel durability remaining"]')
+        ?.getAttribute("aria-valuenow") === "50",
+  );
   await phone.reload();
   await phone.getByRole("heading", { name: "Game paused" }).waitFor();
   await phone.getByRole("button", { name: "Edit avatar" }).click();

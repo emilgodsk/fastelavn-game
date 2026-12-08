@@ -1870,3 +1870,78 @@ summary {
   flex-basis: 100%;
   font-size: 11px;
 }
+.join-pass {
+  transform: none;
+}
+.join-url {
+  display: block;
+  width: 100%;
+  padding: 5px 8px 0;
+  color: #33493e;
+  font-size: clamp(10px, 0.75vw, 15px);
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.join-pass.small .join-url {
+  font-size: clamp(9px, 0.58vw, 12px);
+  padding: 3px 5px 1px;
+}
+@media (max-width: 650px) {
+  .join-pass .join-url,
+  .join-pass.small .join-url {
+    font-size: 8px;
+    padding: 2px;
+  }
+}
+@media (min-width: 651px) {
+  .join-pass {
+    width: clamp(200px, 14vw, 300px);
+  }
+  .join-pass.small {
+    width: clamp(150px, 10vw, 220px);
+  }
+  .join-url {
+    font-size: clamp(14px, 0.95vw, 20px);
+  }
+  .join-pass.small .join-url {
+    font-size: clamp(12px, 0.8vw, 16px);
+  }
+}
+.join-pass {
+  bottom: max(45px, 3.5vw);
+}
+.join-pass .join-url,
+.join-pass.small .join-url {
+  position: absolute;
+  top: calc(100% + 7px);
+  right: 0;
+  width: max-content;
+  max-width: none;
+  padding: 6px 10px;
+  border: 1px solid #344037;
+  border-radius: 6px;
+  background: #fffaf0;
+  box-shadow: 2px 3px 0 #3842307d;
+  color: #233a30;
+  font-size: clamp(6px, calc(125vw / var(--url-length)), 18px);
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+@media (max-width: 650px) {
+  .join-pass {
+    bottom: 40px;
+  }
+  .join-pass .join-url,
+  .join-pass.small .join-url {
+    padding: 4px 6px;
+  }
+}
+@media (max-width: 650px) {
+  .join-pass.small {
+    top: auto;
+    bottom: 40px;
+  }
+}

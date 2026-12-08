@@ -35,7 +35,7 @@ const labels = {
   color: "Outfit color",
   trim: "Accent color",
 };
-function Builder({ me, done, fail }) {
+function Builder({ me, done, fail, online }) {
   const [a, A] = useState(me?.avatar || defaultAvatar),
     [name, N] = useState(me?.name || ""),
     [cat, C] = useState("hat"),
@@ -115,7 +115,10 @@ function Builder({ me, done, fail }) {
             <strong>Make it yours</strong>
             <span>Pick a category, then choose a style.</span>
           </div>
-          <div className="category-grid" aria-label="Avatar customization categories">
+          <div
+            className="category-grid"
+            aria-label="Avatar customization categories"
+          >
             {Object.entries(labels).map(([key, label]) => (
               <button
                 type="button"
@@ -168,8 +171,9 @@ function Builder({ me, done, fail }) {
             Cancel
           </button>
         )}
-        <button className="btn primary" disabled={busy}>
-          {me ? "Save character" : "Join the queue"} <ArrowRight />
+        <button className="btn primary" disabled={busy || !online}>
+          {!online ? "Connecting…" : me ? "Save character" : "Join the queue"}{" "}
+          <ArrowRight />
         </button>
       </div>
     </form>
@@ -313,7 +317,12 @@ export function Player({ world: w, me, online, error, setError }) {
         {!me || edit ? (
           <>
             {w?.phase === "Finished" && !me && <Podium w={w} />}
-            <Builder me={me} fail={setError} done={() => E(false)} />
+            <Builder
+              me={me}
+              online={online}
+              fail={setError}
+              done={() => E(false)}
+            />
           </>
         ) : (
           w && (

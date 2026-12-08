@@ -334,6 +334,7 @@ export class Game {
     next.settings = { ...old.settings };
     next.joinUrl = old.joinUrl;
     next.manualAddress = old.manualAddress;
+    next.beforeTunnel = old.beforeTunnel;
     if (keep) {
       next.people = old.people;
       next.queue = [...old.queue];

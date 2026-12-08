@@ -7,7 +7,6 @@ import {
   Users,
   Ticket,
   Crown,
-  ArrowUpRight,
 } from "lucide-react";
 import { drawAvatar, sprite } from "./avatar.js";
 import { toggleAudio, sound, volume } from "./audio.js";
@@ -120,7 +119,7 @@ export function Qr({ world, small = false }) {
   return (
     <a
       className={"join-pass " + (small ? "small" : "")}
-      href="/join"
+      href={world?.joinUrl || "/join"}
       target="_blank"
       rel="noreferrer"
       aria-label="Scan to join or open the costume booth"
@@ -133,8 +132,13 @@ export function Qr({ world, small = false }) {
         alt="QR code to join the queue"
       />
       <strong>Scan to join</strong>
-      <span className="ticket-foot">
-        Use your phone <ArrowUpRight size={12} />
+      <span
+        className="join-url"
+        style={{
+          "--url-length": (world?.joinUrl || "Loading address…").length,
+        }}
+      >
+        {world?.joinUrl || "Loading address…"}
       </span>
     </a>
   );
@@ -216,10 +220,22 @@ export function Display({ world: w, online }) {
             />
             <div className="display-status" role="status">
               <i className={online ? "led" : "led down"} />
-              <span>{!online ? "Connecting…" : phase === "Lobby" ? "Lobby open" : phase === "Running" ? "Game live" : phase === "Paused" ? "Game paused" : "Festival finished"}</span>
+              <span>
+                {!online
+                  ? "Connecting…"
+                  : phase === "Lobby"
+                    ? "Lobby open"
+                    : phase === "Running"
+                      ? "Game live"
+                      : phase === "Paused"
+                        ? "Game paused"
+                        : "Festival finished"}
+              </span>
               <span className="display-status-divider" />
               <Users size={15} /> <b>{n}</b> {n === 1 ? "player" : "players"}
-              {phase === "Running" && actor && <span className="display-current"> · {actor.name} is up</span>}
+              {phase === "Running" && actor && (
+                <span className="display-current"> · {actor.name} is up</span>
+              )}
             </div>
             <Qr world={w} small={qrSmall} />
             {phase === "Paused" && (

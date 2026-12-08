@@ -108,3 +108,18 @@ The rule tests cover queue order, eligibility, timing, duplicate actions, weak f
 ## Artwork and sound
 
 The festival landscape is an original generated illustration stored at **public/art/grounds.png**. Characters, costume layers, barrel, scenery motion, icons drawn for the game, and effects are bundled locally. The sound score and foley are original PCM assets rendered by **scripts/compose.py**. The interface uses locally packaged Barlow Condensed, DM Sans and Lucide icons with their respective package licenses.
+
+## Optional Cloudflare Quick Tunnel
+
+A Quick Tunnel gives phones an HTTPS address over the internet. Install Cloudflare's `cloudflared` once. On macOS, use `brew install cloudflared`. Installers for other systems are available from [Cloudflare](https://developers.cloudflare.com/tunnel/downloads/).
+
+Build the app, stop any Fastelavn server already using the port, then run:
+
+```sh
+npm run build
+npm run tunnel
+```
+
+The command starts Cloudflare and Fastelavn together. The terminal prints the temporary public join address, and the shared screen shows it beneath the QR code. Open the display and host desk through the localhost links printed in the terminal. Press Ctrl+C to stop both processes. When you next run `npm start`, the earlier LAN join address is restored. `PORT` still controls the local port, and `CLOUDFLARED_PATH` can point to an installed binary.
+
+The tunnel requires internet access. Anyone with its public address can reach the game and host login, so protect the host PIN and use a strong `ADMIN_PIN` when sharing publicly. Cloudflare says Quick Tunnels are intended for testing and development. Their random URL changes when restarted, and participants would need to rejoin using the new address. For an event that requires a stable public address, set up a named Cloudflare Tunnel and configure its public hostname as the join URL in **Host desk → Network**. [Cloudflare Quick Tunnel documentation](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/)

@@ -41,8 +41,27 @@ const lan =
       ) || physical[0]
     )?.address || "localhost",
   base = proto + "://" + lan + ":" + port;
+// A temporary tunnel address must not replace the host's saved LAN choice.
+if (g.s.beforeTunnel) {
+  g.s.joinUrl = g.s.beforeTunnel.url;
+  g.s.manualAddress = g.s.beforeTunnel.manual;
+  delete g.s.beforeTunnel;
+  g.save();
+}
 if (process.env.JOIN_URL || !g.s.manualAddress) {
   g.s.joinUrl = process.env.JOIN_URL || base + "/join";
+  g.save();
+}
+if (process.env.FASTELAVN_TUNNEL_URL) {
+  const tunnel = new URL(process.env.FASTELAVN_TUNNEL_URL);
+  if (
+    tunnel.protocol !== "https:" ||
+    !/^[a-z0-9-]+\.trycloudflare\.com$/.test(tunnel.hostname)
+  ) {
+    throw Error("Invalid Cloudflare Quick Tunnel URL.");
+  }
+  g.s.beforeTunnel = { url: g.s.joinUrl, manual: !!g.s.manualAddress };
+  g.s.joinUrl = tunnel.origin + "/join";
   g.save();
 }
 const app = express();
@@ -241,6 +260,7 @@ function admin(a) {
       u.hash = "";
       s.joinUrl = u.href;
       s.manualAddress = true;
+      delete s.beforeTunnel;
       return;
     }
     case "demo":

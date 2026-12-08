@@ -8,6 +8,7 @@
   },
   "scripts": {
     "start": "node server/main.js",
+    "tunnel": "node scripts/tunnel.js",
     "dev": "node --watch server/main.js --dev",
     "build": "vite build",
     "test": "node --test test/*.test.js",

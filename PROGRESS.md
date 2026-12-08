@@ -44,3 +44,9 @@
 ## Live durability control
 - Added host-authorized adjustment of remaining barrel durability during running or paused games. The next strike remains responsible for any milestone, and existing crowns and broken parts persist.
 - Verified input validation, persistence across restart, unauthorized rejection, the 60-client rehearsal and the complete 41-player browser rehearsal.
+
+## Cloudflare tunnel and join address
+- Added `npm run tunnel`, which starts an installed cloudflared Quick Tunnel and the application together, updates the QR address, and stops both processes together.
+- The full join URL appears on one line beneath the QR code. The previous LAN address is restored when restarting without the tunnel, including after resetting the game.
+- Verified a real Cloudflare HTTPS route and participant connection, simulated tunnel startup and restoration, QR decoding, 17 automated tests and the 41-player browser rehearsal.
+- A system installation of cloudflared is required for the command. Quick Tunnels have temporary public addresses and are intended by Cloudflare for testing.
