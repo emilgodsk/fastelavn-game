@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   KeyRound,
   Flag,
@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { Avatar, Header, Tag } from "./common.jsx";
 import { action } from "./net.js";
+import { drawBarrelPreview } from "./scene.js";
 import { limits, liveKeys } from "../shared/game.js";
 const settingNames = {
   capacity: "Maximum players",
@@ -93,6 +94,175 @@ function SettingsForm({ host, run }) {
       </p>
       <button className="btn primary">Save settings</button>
     </form>
+  );
+}
+function formatDuration(ms) {
+  const seconds = Math.max(0, Math.ceil(ms / 1000));
+  return seconds >= 60
+    ? Math.floor(seconds / 60) +
+        "m " +
+        String(seconds % 60).padStart(2, "0") +
+        "s"
+    : seconds + "s";
+}
+
+function GameOverview({ world, host }) {
+  const canvas = useRef(null);
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+  useEffect(() => {
+    drawBarrelPreview(canvas.current, world);
+  }, [world.boards, world.bottom, world.cracks]);
+  const { phase, queue, people, hits, queen, king } = world;
+  const started = host.max > 0;
+  const remaining = Math.max(0, host.max - host.damage);
+  const percent = started
+    ? Math.max(0, Math.min(100, (remaining / host.max) * 100))
+    : 100;
+  const player = people[world.actor?.id || queue[0]];
+  const turnTime =
+    phase === "Running" && queue.length && host.contactEstimate
+      ? formatDuration(host.contactEstimate - (now + world.clock))
+      : null;
+  const elapsed =
+    world.elapsed +
+    (phase === "Running" ? Math.max(0, now + world.clock - world.now) : 0);
+  const average = hits ? host.damage / hits : 0;
+  const boardHits = world.bottom
+    ? 9
+    : Math.ceil(world.boards / 2) + (world.boards > 1 ? 1 : 0);
+  const estimatedHits = average
+    ? Math.max(
+        Math.ceil(remaining / average),
+        boardHits,
+        host.firstPassRemaining,
+      )
+    : 0;
+  const estimate =
+    phase === "Running" && hits >= 3 && queue.length && average
+      ? formatDuration((estimatedHits * elapsed) / hits)
+      : null;
+  const onlineCount = host.people.filter((p) => p.pos && p.online).length;
+  const preparedCount = host.people.filter((p) => p.pos && p.prepared).length;
+  return (
+    <section className="game-overview" aria-label="Live game overview">
+      <div className="overview-heading">
+        <div>
+          <span className="eyebrow">LIVE GAME OVERVIEW</span>
+          <h3>Barrel condition</h3>
+        </div>
+      </div>
+      <div className="overview-main">
+        <div className="barrel-preview">
+          <canvas
+            ref={canvas}
+            aria-label={
+              "Barrel appearance, " + world.boards + " boards remaining"
+            }
+          />
+          <span>{world.bottom ? "Bottom intact" : "Bottom broken"}</span>
+        </div>
+        <div className="barrel-details">
+          <div className="health-heading">
+            <div>
+              <small>STRUCTURAL DURABILITY</small>
+              <strong>{started ? Math.round(percent) + "%" : "Ready"}</strong>
+            </div>
+            <span>
+              {started
+                ? Math.round(remaining).toLocaleString() +
+                  " / " +
+                  Math.round(host.max).toLocaleString()
+                : "Set when the game starts"}
+            </span>
+          </div>
+          <div
+            className="health-track"
+            role="progressbar"
+            aria-label="Barrel durability remaining"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(percent)}
+          >
+            <div style={{ width: percent + "%" }} />
+          </div>
+          {started && percent === 0 && world.boards > 0 && (
+            <p className="overview-note">
+              The remaining boards must still fall to finish the game.
+            </p>
+          )}
+          <div className="overview-facts">
+            <div>
+              <small>Boards remaining</small>
+              <b>{world.boards} / 16</b>
+            </div>
+            <div>
+              <small>Cat Queen</small>
+              <b>{queen ? people[queen]?.name : "Not crowned"}</b>
+            </div>
+            <div>
+              <small>Cat King</small>
+              <b>{king ? people[king]?.name : "Not crowned"}</b>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="overview-timing">
+        <div>
+          <small>At the barrel</small>
+          <b>{player?.name || "Waiting for players"}</b>
+          <span>
+            {phase === "Running"
+              ? world.actor
+                ? "Swing in progress"
+                : "Preparing to approach"
+              : phase === "Paused"
+                ? "Game paused"
+                : phase === "Finished"
+                  ? "Game finished"
+                  : "Waiting for start"}
+          </span>
+        </div>
+        <div>
+          <small>Current turn impact</small>
+          <b>{turnTime ? "In about " + turnTime : "—"}</b>
+          <span>
+            {turnTime
+              ? "Estimate · may change"
+              : phase === "Paused"
+                ? "Countdown paused"
+                : "Available during play"}
+          </span>
+        </div>
+        <div>
+          <small>Estimated game end</small>
+          <b>{estimate ? "About " + estimate : "—"}</b>
+          <span>
+            {estimate
+              ? "Based on play so far"
+              : phase === "Running"
+                ? "Available after 3 strikes"
+                : "Available during play"}
+          </span>
+        </div>
+        <div>
+          <small>Game time</small>
+          <b>{formatDuration(elapsed)}</b>
+          <span>
+            {hits} strikes · {onlineCount} of {queue.length} connected
+          </span>
+        </div>
+      </div>
+      <div className="overview-extra">
+        <span><b>Up next</b> {people[queue[1]]?.name || "—"}</span>
+        <span><b>Prepared</b> {preparedCount} locked</span>
+        <span><b>Strongest</b> {hits ? world.best + "%" : "—"}</span>
+        {host.firstPassRemaining > 0 && <span><b>First strikes remaining</b> {host.firstPassRemaining}</span>}
+      </div>
+    </section>
   );
 }
 export function Admin({ world: w, host: h, online, error, setError }) {
@@ -197,21 +367,7 @@ export function Admin({ world: w, host: h, online, error, setError }) {
                     <h2>Game controls</h2>
                     <Tag tone="mint">{phase}</Tag>
                   </div>
-                  <div className="stat-grid">
-                    {[
-                      ["In queue", q.length],
-                      ["Strikes", w.hits],
-                      [
-                        "At the barrel",
-                        w.people[w.actor?.id || q[0]]?.name || "Waiting",
-                      ],
-                    ].map(([k, v]) => (
-                      <div key={k}>
-                        <small>{k}</small>
-                        <b>{v}</b>
-                      </div>
-                    ))}
-                  </div>
+                  <GameOverview world={w} host={h} />
                   <div className="buttons">
                     {phase === "Lobby" ? (
                       <>

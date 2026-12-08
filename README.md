@@ -44,7 +44,7 @@ Use local HTTP only on a trusted event network. To serve HTTPS, provide a certif
 
 ## Run the event
 
-- **Game** starts, pauses, resumes, skips or manually ends play. Pausing freezes preparation time and preserves locked strikes. A manual end displays awarded titles and leaves outstanding titles unawarded.
+- **Game** shows a live barrel illustration, structural durability, remaining boards, title holders, queue and turn status. The turn impact countdown and game end are estimates that change with actual play. The game end estimate uses observed damage and pace after at least three strikes. It also starts, pauses, resumes, skips or manually ends play. Pausing freezes preparation time and preserves locked strikes. A manual end displays awarded titles and leaves outstanding titles unawarded.
 - **Players** shows avatars, connection status, position, preparation, strikes, averages and activity. Use **Manage** to rename, skip or remove a player. Pause to move someone up or down. In the lobby, **Shuffle line** randomizes starting positions.
 - **Settings** separates immediate control changes from next-game rules. Defaults include 60 places, a ten-minute target, three-second strikes, five preparation positions, a six-second minimum opportunity, and a 60-second reconnection grace period. Increasing the queue during play preserves the existing barrel.
 - A locked strike is used when its player reaches the front. A missed attempt becomes a weak automatic hit. A disconnected phone retains its place during the grace period. Returning after that period puts its character at the back with its saved statistics. Reopen the same URL in the same browser to recover the session.

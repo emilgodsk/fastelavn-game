@@ -78,11 +78,17 @@ try {
   await host.getByRole("button", { name: "Open host desk" }).click();
   await host.getByRole("heading", { name: "Game controls" }).waitFor();
   await phone.getByLabel("Display name", { exact: true }).fill("Mira");
-  await phone.getByRole("button", { name: "Outfit Viking", exact: true }).click();
+  await phone
+    .getByRole("button", { name: "Outfit Viking", exact: true })
+    .click();
   await phone.getByRole("button", { name: "Astronaut", exact: true }).click();
-  await phone.getByRole("button", { name: "Headwear Viking", exact: true }).click();
+  await phone
+    .getByRole("button", { name: "Headwear Viking", exact: true })
+    .click();
   await phone.getByRole("button", { name: "Wizard", exact: true }).click();
-  await phone.getByRole("button", { name: "Outfit Astronaut", exact: true }).waitFor();
+  await phone
+    .getByRole("button", { name: "Outfit Astronaut", exact: true })
+    .waitFor();
   await phone
     .getByRole("button", { name: "Join the queue", exact: true })
     .click();
@@ -117,6 +123,13 @@ try {
       }),
   );
   await host.getByRole("button", { name: "Game", exact: true }).click();
+  await host.getByText("Barrel condition", { exact: true }).waitFor();
+  assert.equal(
+    await host
+      .getByRole("progressbar", { name: "Barrel durability remaining" })
+      .getAttribute("aria-valuenow"),
+    "100",
+  );
   await snap(host, "04-host-desk");
   await host.getByRole("button", { name: "Start game", exact: true }).click();
   await phone.getByRole("button", { name: "Start timing" }).click();
@@ -126,6 +139,7 @@ try {
   await phone.getByRole("heading", { name: "Strike locked!" }).waitFor();
   await host.getByRole("button", { name: "Pause game" }).click();
   await phone.getByRole("heading", { name: "Game paused" }).waitFor();
+  await host.getByText("Countdown paused").waitFor();
   await phone.reload();
   await phone.getByRole("heading", { name: "Game paused" }).waitFor();
   await phone.getByRole("button", { name: "Edit avatar" }).click();
@@ -147,6 +161,8 @@ try {
   await display.reload();
   await display.getByText("Game live", { exact: true }).waitFor();
   await ask(operator, "admin", { action: "rate", value: 12 });
+  await until(() => world.hits >= 3, 30000);
+  await host.getByText("Based on play so far").waitFor();
   await until(() => world.queen, 30000);
   await until(() => world.phase === "Finished", 42000);
   await display

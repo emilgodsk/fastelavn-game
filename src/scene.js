@@ -260,6 +260,18 @@ function barrel(c, s, t, impact) {
   }
   c.restore();
 }
+export function drawBarrelPreview(canvas, state) {
+  const ctx = canvas.getContext("2d");
+  canvas.width = 320;
+  canvas.height = 360;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.save();
+  ctx.translate(160 - BX * 1.65, 20 - (BY - 233) * 1.65);
+  ctx.scale(1.65, 1.65);
+  barrel(ctx, state, 0, { age: 0, power: 0 });
+  ctx.restore();
+}
+
 function pointOnPath(points, d) {
   let rem = d;
   for (let i = 1; i < points.length; i++) {

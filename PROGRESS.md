@@ -36,3 +36,7 @@
 ## Avatar choice scrolling
 - Expanded the customization grids to fit their choices, removing the nested scroll area on desktop and mobile.
 - Verified headwear, outfit and accessory grids at phone width.
+
+## Host game overview
+- Added a live host-only barrel illustration using the shared display renderer, durability and remaining boards, crowns, queue and preparation details, current turn countdown and a pace-based game-end estimate.
+- Verified lobby, running and paused views at desktop and mobile widths. All 15 rule tests and the 60-client restart rehearsal passed. The full 41-player browser rehearsal passed after rebuilding.
