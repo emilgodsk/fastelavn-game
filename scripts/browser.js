@@ -78,7 +78,11 @@ try {
   await host.getByRole("button", { name: "Open host desk" }).click();
   await host.getByRole("heading", { name: "Game controls" }).waitFor();
   await phone.getByLabel("Display name", { exact: true }).fill("Mira");
+  await phone.getByRole("button", { name: "Outfit Viking", exact: true }).click();
+  await phone.getByRole("button", { name: "Astronaut", exact: true }).click();
+  await phone.getByRole("button", { name: "Headwear Viking", exact: true }).click();
   await phone.getByRole("button", { name: "Wizard", exact: true }).click();
+  await phone.getByRole("button", { name: "Outfit Astronaut", exact: true }).waitFor();
   await phone
     .getByRole("button", { name: "Join the queue", exact: true })
     .click();

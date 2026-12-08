@@ -111,18 +111,26 @@ function Builder({ me, done, fail }) {
               autoComplete="nickname"
             />
           </label>
-          <label className="field">
-            Customize
-            <select value={cat} onChange={(e) => C(e.target.value)}>
-              {Object.entries(labels).map(([k, v]) => (
-                <option value={k} key={k}>
-                  {v}
-                </option>
-              ))}
-            </select>
-          </label>
-          <div className="choice-caption">
-            <span>{labels[cat]}</span>
+          <div className="customize-heading">
+            <strong>Make it yours</strong>
+            <span>Pick a category, then choose a style.</span>
+          </div>
+          <div className="category-grid" aria-label="Avatar customization categories">
+            {Object.entries(labels).map(([key, label]) => (
+              <button
+                type="button"
+                key={key}
+                className={"category " + (cat === key ? "active" : "")}
+                aria-pressed={cat === key}
+                onClick={() => C(key)}
+              >
+                <span>{label}</span>
+                <small>{wardrobe[key][a[key]]}</small>
+              </button>
+            ))}
+          </div>
+          <div className="choice-caption" aria-live="polite">
+            <span>Choose {labels[cat].toLowerCase()}</span>
             <b>{wardrobe[cat][a[cat]]}</b>
           </div>
           <div className="item-grid" key={cat}>

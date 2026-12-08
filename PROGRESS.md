@@ -24,3 +24,7 @@
 ## Display focus
 - Removed the large title, game guide and footer from the shared display. A compact status remains over the playground and the toolbar retains audio and fullscreen controls.
 - Inspected the larger playground at 1920 × 1080 and 2560 × 1080. The complete 41-player browser rehearsal passed at 60 FPS locally.
+
+## Avatar builder navigation
+- Replaced the customization dropdown with visible category buttons showing each current selection. Players can switch between categories and retain their choices.
+- Verified the mobile builder, mixed outfit and headwear selections, and the complete 41-player browser rehearsal.
