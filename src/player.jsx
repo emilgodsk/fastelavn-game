@@ -36,7 +36,7 @@ const labels = {
   trim: "Accent color",
 };
 function Builder({ me, done, fail, online }) {
-  const [a, A] = useState(me?.avatar || defaultAvatar),
+  const [a, A] = useState(() => me?.avatar || randomAvatar()),
     [name, N] = useState(me?.name || ""),
     [cat, C] = useState("hat"),
     [busy, B] = useState(false);

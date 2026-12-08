@@ -96,3 +96,7 @@
 ## Active turn strike countdown
 - Added a prominent, tenth-second countdown to the player's phone while their turn is active. It uses the authoritative turn contact deadline, changes to an urgent style near zero, and appears above the timing bar and strike button.
 - Browser rehearsal waits for the real player's turn, verifies the countdown decreases, then submits the strike. Build and the 41-player browser rehearsal passed with no browser errors.
+
+## Random initial costumes
+- New players now receive a randomized avatar when the costume booth opens. Existing players still load their saved avatar when editing; Reset and Randomize retain their existing behavior.
+- Browser rehearsal seeds its random source and verifies the initially selected option for every customization category. The costume booth screenshot was inspected, and the complete 41-player browser rehearsal passed at 60 FPS with no page or console errors.

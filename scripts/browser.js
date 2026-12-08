@@ -2,6 +2,7 @@ import { chromium, webkit } from "playwright";
 import assert from "node:assert/strict";
 import jsQR from "jsqr";
 import { PNG } from "pngjs";
+import { wardrobe } from "../shared/game.js";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { rehearsal, ask, client, until, wait } from "./rehearsal.js";
 const env = await rehearsal(),
@@ -53,6 +54,9 @@ try {
   const display = await ctx.newPage(),
     host = await ctx.newPage(),
     phone = await mobile.newPage();
+  await phone.addInitScript(() => {
+    Math.random = () => 0.9;
+  });
   const snap = (p, name) =>
     p.screenshot({ path: dir + "/" + name + ".png", fullPage: true });
   await Promise.all([
@@ -97,13 +101,19 @@ try {
       .evaluate((e) => getComputedStyle(e).fontSize),
     "16px",
   );
-  await phone
-    .getByRole("button", { name: "Outfit Viking", exact: true })
-    .click();
+  const initialSelections = phone.locator(".category-grid .category small");
+  for (const [index, [category, options]] of Object.entries(
+    wardrobe,
+  ).entries()) {
+    assert.equal(
+      await initialSelections.nth(index).textContent(),
+      options[Math.floor(0.9 * options.length)],
+      `The initial ${category} selection should be randomized.`,
+    );
+  }
+  await phone.locator(".category-grid .category").nth(5).click();
   await phone.getByRole("button", { name: "Astronaut", exact: true }).click();
-  await phone
-    .getByRole("button", { name: "Headwear Viking", exact: true })
-    .click();
+  await phone.locator(".category-grid .category").nth(4).click();
   await phone.getByRole("button", { name: "Wizard", exact: true }).click();
   await phone
     .getByRole("button", { name: "Outfit Astronaut", exact: true })
