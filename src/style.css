@@ -668,8 +668,6 @@ input::placeholder {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 5px;
-  max-height: 203px;
-  overflow: auto;
   align-content: start;
   padding: 2px;
 }
@@ -1171,7 +1169,6 @@ summary {
   }
   .item-grid {
     grid-template-columns: repeat(5, 1fr);
-    max-height: 140px;
   }
   .booth-actions {
     position: sticky;

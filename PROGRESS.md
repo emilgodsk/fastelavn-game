@@ -32,3 +32,7 @@
 ## Startup output
 - The console prints localhost links and the active host PIN, including when configured through ADMIN_PIN. The advertised phone join URL continues to use the configured network address.
 - Verified startup output with generated and configured PINs.
+
+## Avatar choice scrolling
+- Expanded the customization grids to fit their choices, removing the nested scroll area on desktop and mobile.
+- Verified headwear, outfit and accessory grids at phone width.
