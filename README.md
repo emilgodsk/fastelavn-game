@@ -123,3 +123,30 @@ npm run tunnel
 The command starts Cloudflare and Fastelavn together. The terminal prints the temporary public join address, and the shared screen shows it beneath the QR code. Open the display and host desk through the localhost links printed in the terminal. Press Ctrl+C to stop both processes. When you next run `npm start`, the earlier LAN join address is restored. `PORT` still controls the local port, and `CLOUDFLARED_PATH` can point to an installed binary.
 
 The tunnel requires internet access. Anyone with its public address can reach the game and host login, so protect the host PIN and use a strong `ADMIN_PIN` when sharing publicly. Cloudflare says Quick Tunnels are intended for testing and development. Their random URL changes when restarted, and participants would need to rejoin using the new address. For an event that requires a stable public address, set up a named Cloudflare Tunnel and configure its public hostname as the join URL in **Host desk → Network**. [Cloudflare Quick Tunnel documentation](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/)
+
+## Browser host with a relay
+
+Browser-host mode lets a computer run the authoritative game in a browser tab. The public Node.js relay forwards participant messages and serves the app. It has no game database. The host browser stores the game in its local storage, including queue, identities, prepared strikes, barrel and settings.
+
+### Run the relay locally
+
+```sh
+npm run build
+RELAY_HOST_KEY='choose-a-long-random-secret' npm run relay
+```
+
+Open `http://localhost:3000/host` on the host computer. Enter the same relay host key and choose an admin PIN of at least six characters. After hosting starts, use the links to open the display, host desk, or join as a player. Enter the chosen PIN in the host desk. The host page must remain open and connected for the game to run.
+
+### Host the relay publicly
+
+Any service that runs a long-lived Node.js 24 process with Socket.IO and WebSocket support can run the relay. For example, on a Render Web Service connected to this repository, select Node 24, use `npm ci && npm run build` as the build command and `npm run relay` as the start command. Set a strong, unique `RELAY_HOST_KEY` environment variable of at least 16 characters. Render supplies `PORT`. Open the resulting **HTTPS** address with `/host` on the host computer. The display QR uses that same public address.
+
+The relay can restart without storing the game. When its connection drops, the host pauses the game and tries to reconnect. The host desk can resume after the host and players reconnect. Refreshing or reopening the host page requires the host key and a chosen admin PIN again. Use the same browser, computer and public origin to recover the saved game. A different public hostname has separate browser storage.
+
+Browser storage is controlled by the browser. Clearing site data, using private browsing, or losing the host computer can remove the saved game. Keep the host computer awake, keep its host page open, and allow the browser to retain site data. Test your browser's background-tab behavior and the event network before playing. This mode needs a continuous connection between host and relay, and it cannot run offline.
+
+Use HTTPS for the public relay. The relay forwards game actions and session tokens and can read them in transit. Protect the relay key and admin PIN. Only one host browser can control a relay at a time. The relay does not provide end-to-end encryption between players and the host.
+
+To return to the original local SQLite mode, run `npm start` as described above. The browser-host state and the local SQLite game are separate.
+
+Run `npm run test:host` for the browser-host rehearsal with 40 Socket.IO clients, a mobile browser, a display, a locked-strike recovery and both crown milestones.

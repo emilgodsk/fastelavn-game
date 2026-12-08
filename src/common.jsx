@@ -116,6 +116,14 @@ export function Tag({ children, tone = "" }) {
   return <span className={"tag " + tone}>{children}</span>;
 }
 export function Qr({ world, small = false }) {
+  const [qr, setQr] = useState("");
+  useEffect(() => {
+    let cancelled = false;
+    if (world?.joinUrl) import("qrcode").then(({ default: QRCode }) =>
+      QRCode.toDataURL(world.joinUrl, { width: 360, margin: 4, errorCorrectionLevel: "M" })
+    ).then(url => { if (!cancelled) setQr(url); });
+    return () => { cancelled = true; };
+  }, [world?.joinUrl]);
   return (
     <a
       className={"join-pass " + (small ? "small" : "")}
@@ -128,7 +136,7 @@ export function Qr({ world, small = false }) {
         <Ticket size={14} /> PLAYER PASS
       </span>
       <img
-        src={"/qr.png?v=" + encodeURIComponent(world?.joinUrl || "")}
+        src={qr || undefined}
         alt="QR code to join the queue"
       />
       <strong>Scan to join</strong>

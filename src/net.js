@@ -40,6 +40,7 @@ export function useFestival() {
     if (participant) browserEntry();
     function connect() {
       setOnline(true);
+      setError("");
       if (participant && localStorage.getItem("bb.session"))
         action("recover", { token: localStorage.getItem("bb.session") }).catch(
           (e) => {
@@ -79,6 +80,15 @@ export function useFestival() {
           setError(e.message),
         );
     }
+    function hostReady() {
+      socket.disconnect();
+      socket.connect();
+    }
+    function hostOffline() {
+      setOnline(false);
+      setError("The host is offline. Please wait for them to reconnect.");
+    }
+    socket.on("host-ready", hostReady).on("host-offline", hostOffline);
     socket
       .on("connect", connect)
       .on("disconnect", disconnect)
@@ -89,6 +99,7 @@ export function useFestival() {
     socket.connect();
     return () => {
       window.removeEventListener("storage", storage);
+      socket.off("host-ready", hostReady).off("host-offline", hostOffline);
       socket
         .off("connect", connect)
         .off("disconnect", disconnect)

@@ -1,4 +1,5 @@
-import React from "react";
+import React, { lazy, Suspense } from "react";
+const HostController = lazy(() => import("./host/controller.jsx"));
 import { createRoot } from "react-dom/client";
 import "@fontsource/barlow-condensed/700.css";
 import "@fontsource/barlow-condensed/800.css";
@@ -19,7 +20,7 @@ const titles = {
 };
 document.title =
   "Fastelavn · " + (titles[location.pathname] || "Festival grounds");
-function App() {
+function FestivalApp() {
   const props = useFestival();
   return location.pathname === "/admin" ? (
     <Admin {...props} />
@@ -29,4 +30,12 @@ function App() {
     <Display {...props} />
   );
 }
-createRoot(document.getElementById("root")).render(<App />);
+createRoot(document.getElementById("root")).render(
+  location.pathname === "/host" ? (
+    <Suspense fallback={<p>Loading host…</p>}>
+      <HostController />
+    </Suspense>
+  ) : (
+    <FestivalApp />
+  ),
+);

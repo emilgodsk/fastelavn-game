@@ -54,3 +54,8 @@
 ## Persistent Cat King display
 - Added a persistent Cat King badge with the winner's avatar and name on the shared display. It remains through display refreshes until the host starts a new game.
 - Verified the badge after the announcement, after a display refresh, and after resetting the game in the full 41-player browser rehearsal.
+
+## Host-browser mode
+- Added a public relay mode with an authoritative host browser and local browser storage. The existing SQLite mode remains the default.
+- Added relay key authorization, host PIN, disconnect pausing, QR generation, reconnection, and shared gameplay rules.
+- Verified a 40-client browser-host rehearsal including a host refresh, locked strike recovery, a mobile participant, QR generation, and both crowns. A public HTTPS relay with a browser host and remote participant was also verified using a temporary tunnel. A Render deployment and real event-network testing remain to be verified.

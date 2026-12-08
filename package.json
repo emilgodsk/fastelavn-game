@@ -9,16 +9,19 @@
   "scripts": {
     "start": "node server/main.js",
     "tunnel": "node scripts/tunnel.js",
+    "relay": "node server/relay.js",
     "dev": "node --watch server/main.js --dev",
     "build": "vite build",
     "test": "node --test test/*.test.js",
     "test:load": "node scripts/load.js",
     "test:browser": "node scripts/browser.js",
+    "test:host": "node scripts/host-test.js",
     "backup": "node scripts/backup.js"
   },
   "dependencies": {
     "@fontsource/barlow-condensed": "^5.2.0",
     "@fontsource/dm-sans": "^5.2.0",
+    "@noble/hashes": "^1.8.0",
     "express": "^5.1.0",
     "lucide-react": "^0.468.0",
     "qrcode": "^1.5.4",
