@@ -63,3 +63,7 @@
 ## Single-command browser host tunnel
 - Added `npm run host:tunnel` to start the relay and Cloudflare together with a generated host key and printed host URL. The original `npm run tunnel` remains the SQLite mode.
 - Verified the command with a real Cloudflare HTTPS host and participant, plus automated coverage of its generated key and relay startup.
+
+## Tunnel startup output
+- The browser-host tunnel prints its host URL, host key and join URL after Cloudflare registers a connection and the relay starts. Cloudflare warnings and errors remain visible.
+- Ran the actual npm command with the official cloudflared binary, verified Cloudflare registered the tunnel, and joined a public game from a separate browser. Installed a local copy of cloudflared in the ignored data/bin directory for this computer.

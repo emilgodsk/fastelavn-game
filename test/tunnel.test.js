@@ -120,7 +120,7 @@ test("Browser-host tunnel starts the relay and prints a usable host key", async 
   const fake = join(dir, "cloudflared");
   writeFileSync(
     fake,
-    '#!/bin/sh\nprintf "https://festival-host.trycloudflare.com\\n" >&2\nexec sleep 120\n',
+    '#!/bin/sh\nprintf "https://festival-host.trycloudflare.com\\nRegistered tunnel connection\\n" >&2\nexec sleep 120\n',
     { mode: 0o700 },
   );
   const listener = createServer();
@@ -154,7 +154,7 @@ test("Browser-host tunnel starts the relay and prints a usable host key", async 
     for (const stream of [proc.stdout, proc.stderr])
       stream.on("data", (chunk) => {
         output += chunk;
-        if (output.includes("Fastelavn relay · port")) {
+        if (output.includes("Keep this terminal open.")) {
           clearTimeout(timer);
           resolve();
         }

@@ -136,7 +136,7 @@ After installing and building the app and installing `cloudflared`, stop any ser
 npm run host:tunnel
 ```
 
-Open the printed **Host page** on the host computer, enter the printed **Host key**, and choose an admin PIN. Keep the host page and terminal open. The QR code displays the public join address. Press Ctrl+C to stop the relay and tunnel. You may set `RELAY_HOST_KEY` to use your own key.
+Wait for **Fastelavn is ready**, then open the printed **Host page** on the host computer, enter the printed **Host key**, and choose an admin PIN. Keep the host page and terminal open. The QR code displays the public join address. Press Ctrl+C to stop the relay and tunnel. You may set `RELAY_HOST_KEY` to use your own key.
 
 ### Run the relay locally
 
