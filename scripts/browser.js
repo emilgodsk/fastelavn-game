@@ -324,11 +324,17 @@ try {
   await phone
     .getByRole("heading", { name: "Create your character." })
     .waitFor();
-  await phone.getByLabel("Display name", { exact: true }).fill("New arrival");
+  await until(() => world.queue.length === 0);
+  const nameInput = phone.getByLabel("Display name", { exact: true });
+  assert.equal(await nameInput.inputValue(), playerName);
+  await phone.reload();
+  assert.equal(await nameInput.inputValue(), playerName);
   await phone
     .getByRole("button", { name: "Join the queue", exact: true })
     .click();
   await phone.getByRole("heading", { name: "You’re in the queue!" }).waitFor();
+  await until(() => world.queue.length === 1);
+  assert.equal(world.people[world.queue[0]].name, playerName);
   assert.deepEqual(errors, []);
   assert.deepEqual(external, []);
   assert.deepEqual(consoleErrors, []);

@@ -123,3 +123,8 @@
 - The production build and all 20 automated tests passed. The 41-player browser rehearsal passed at 60 FPS and verified live switching and display refresh. Inspected shared display and phone screenshots.
 
 - Removed the chart and title box from the Mastercard variant's shared display. Built the app and inspected a screenshot showing the unobstructed grounds with the Mastercard palette applied.
+
+## Remember player names after clearing the lobby
+
+- The player browser remembers the last confirmed display name. After the host clears all players, the costume booth prefills that name and retains it on refresh so the player can rejoin quickly.
+- The build and 41-player browser rehearsal passed. The rehearsal confirmed the queue empties, the player's name survives refresh, and the player can rejoin with the prefilled name.

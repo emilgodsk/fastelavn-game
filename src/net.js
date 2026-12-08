@@ -1,6 +1,7 @@
 import { io } from "socket.io-client";
 import { useEffect, useState } from "react";
 export const socket = io({ autoConnect: false });
+export const playerNameKey = "fastelavn.playerName";
 export function browserEntry() {
   let entry = localStorage.getItem("fastelavn.entry");
   if (!entry) {
@@ -72,7 +73,10 @@ export function useFestival() {
         setError("Your place was cleared by the host.");
         localStorage.removeItem("bb.session");
         setMe(null);
-      } else setMe(p);
+      } else {
+        if (participant) localStorage.setItem(playerNameKey, p.name);
+        setMe(p);
+      }
     }
     function storage(e) {
       if (participant && e.key === "bb.session" && e.newValue)

@@ -11,7 +11,7 @@ import {
   LockKeyhole,
 } from "lucide-react";
 import { Avatar, FitName, Header, Podium, Tag } from "./common.jsx";
-import { action, browserEntry } from "./net.js";
+import { action, browserEntry, playerNameKey } from "./net.js";
 import { sound } from "./audio.js";
 import {
   wardrobe,
@@ -38,7 +38,9 @@ const labels = {
 };
 function Builder({ me, done, fail, online }) {
   const [a, A] = useState(() => me?.avatar || randomAvatar()),
-    [name, N] = useState(me?.name || ""),
+    [name, N] = useState(
+      () => me?.name ?? localStorage.getItem(playerNameKey) ?? "",
+    ),
     [cat, C] = useState("hat"),
     [busy, B] = useState(false);
   const colors =
@@ -348,6 +350,7 @@ export function Player({ world: w, me, online, error, setError }) {
           <>
             {w?.phase === "Finished" && !me && <Podium w={w} />}
             <Builder
+              key={me?.id ?? "new-player"}
               me={me}
               online={online}
               fail={setError}
