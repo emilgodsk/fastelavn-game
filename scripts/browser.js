@@ -191,6 +191,13 @@ try {
   await display
     .getByRole("heading", { name: "The crowns are yours!" })
     .waitFor();
+  const kingName = world.people[world.king].name;
+  const kingBadge = display.getByLabel("Cat King", { exact: true });
+  await kingBadge.getByText(kingName, { exact: true }).waitFor();
+  await wait(4000);
+  await kingBadge.getByText(kingName, { exact: true }).waitFor();
+  await display.reload();
+  await display.getByLabel("Cat King", { exact: true }).getByText(kingName, { exact: true }).waitFor();
   await snap(display, "07-crowns");
   await snap(phone, "08-results");
   assert.ok(world.king);
@@ -228,6 +235,7 @@ try {
   await phone.getByRole("heading", { name: "You’re in the queue!" }).waitFor();
   await until(() => world.phase === "Lobby");
   assert.equal(world.queue.length, 41);
+  assert.equal(await display.getByLabel("Cat King", { exact: true }).count(), 0);
   await ask(operator, "admin", { action: "reset", keep: false, confirm: true });
   await phone
     .getByRole("heading", { name: "Create your character." })

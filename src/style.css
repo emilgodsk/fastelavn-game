@@ -1945,3 +1945,41 @@ summary {
     bottom: 40px;
   }
 }
+
+.king-honour {
+  position: absolute;
+  left: clamp(12px, 1.5vw, 30px);
+  bottom: clamp(18px, 2vw, 36px);
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  max-width: min(320px, 40vw);
+  padding: 5px 16px 5px 5px;
+  border: 2px solid #6c4a26;
+  border-radius: 10px;
+  background: #fff1c8;
+  color: #3a392c;
+  box-shadow: 3px 4px 0 #283c34a0;
+}
+.king-honour > div { min-width: 0; }
+.king-honour span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #8d5c28;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .1em;
+}
+.king-honour strong {
+  display: block;
+  overflow-wrap: anywhere;
+  font: 800 24px/1.1 var(--display);
+}
+@media (max-width: 650px) {
+  .king-honour { left: 8px; bottom: 8px; max-width: 48vw; padding: 3px 8px 3px 3px; }
+  .king-honour .avatar { width: 42px !important; height: 46px !important; }
+  .king-honour span { font-size: 9px; }
+  .king-honour strong { font-size: 18px; }
+}

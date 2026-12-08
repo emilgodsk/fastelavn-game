@@ -244,6 +244,15 @@ export function Display({ world: w, online }) {
                 <strong>Game paused</strong>
               </div>
             )}
+            {w?.king && w.people[w.king] && (
+              <div className="king-honour" aria-label="Cat King">
+                <Avatar a={w.people[w.king].avatar} size={66} crown />
+                <div>
+                  <span><Crown size={13} /> CAT KING</span>
+                  <strong>{w.people[w.king].name}</strong>
+                </div>
+              </div>
+            )}
             {phase === "Finished" && <Podium w={w} />}
             {w?.event?.title === "Cat Queen" &&
               phase === "Running" &&

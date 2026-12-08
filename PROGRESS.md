@@ -50,3 +50,7 @@
 - The full join URL appears on one line beneath the QR code. The previous LAN address is restored when restarting without the tunnel, including after resetting the game.
 - Verified a real Cloudflare HTTPS route and participant connection, simulated tunnel startup and restoration, QR decoding, 17 automated tests and the 41-player browser rehearsal.
 - A system installation of cloudflared is required for the command. Quick Tunnels have temporary public addresses and are intended by Cloudflare for testing.
+
+## Persistent Cat King display
+- Added a persistent Cat King badge with the winner's avatar and name on the shared display. It remains through display refreshes until the host starts a new game.
+- Verified the badge after the announcement, after a display refresh, and after resetting the game in the full 41-player browser rehearsal.
