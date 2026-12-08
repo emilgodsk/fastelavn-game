@@ -30,6 +30,7 @@ test("Quick Tunnel advertises its URL and restores the previous LAN URL", async 
     ADMIN_PIN: "test-host",
     CLOUDFLARED_PATH: fake,
   };
+  writeFileSync(join(dir, "admin-pin.txt"), "previous-pin");
   delete env.JOIN_URL;
   let proc, socket;
   async function start(script) {
@@ -99,7 +100,9 @@ test("Quick Tunnel advertises its URL and restores the previous LAN URL", async 
   });
   await start("server/main.js");
   await connect();
-  await request("login", { pin: "test-host" });
+  await assert.rejects(() => request("login", { pin: "previous-pin" }));
+  await assert.rejects(() => request("login", { pin: "test-host" }));
+  await request("login", { pin: "1234" });
   await request("admin", {
     action: "url",
     url: "http://10.2.3.4:" + port + "/join",
@@ -110,7 +113,7 @@ test("Quick Tunnel advertises its URL and restores the previous LAN URL", async 
     tunnelOutput,
     /Join page · https:\/\/festival-test\.trycloudflare\.com\/join/,
   );
-  assert.match(tunnelOutput, /Admin PIN · test-host/);
+  assert.match(tunnelOutput, /Admin PIN · 1234/);
   const state = await connect();
   assert.equal(state.joinUrl, "https://festival-test.trycloudflare.com/join");
   const response = await fetch("http://127.0.0.1:" + port + "/qr.png");
@@ -119,7 +122,7 @@ test("Quick Tunnel advertises its URL and restores the previous LAN URL", async 
     jsQR(new Uint8ClampedArray(qr.data), qr.width, qr.height)?.data,
     state.joinUrl,
   );
-  await request("login", { pin: "test-host" });
+  await request("login", { pin: "1234" });
   await request("admin", { action: "reset", confirm: true, keep: false });
   await stop();
   await start("server/main.js");

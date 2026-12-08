@@ -2,7 +2,7 @@ import express from "express";
 import { Server } from "socket.io";
 import { createServer } from "node:http";
 import * as https from "node:https";
-import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
+import { mkdirSync, readFileSync, existsSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import os from "node:os";
@@ -14,10 +14,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), ".."),
   dir = resolve(process.env.DATA_DIR || resolve(root, "data")),
   port = Number(process.env.PORT || 3000);
 mkdirSync(dir, { recursive: true, mode: 0o700 });
-const pinFile = resolve(dir, "admin-pin.txt");
-if (!process.env.ADMIN_PIN && !existsSync(pinFile))
-  writeFileSync(pinFile, "1234", { mode: 0o600 });
-const pin = process.env.ADMIN_PIN || readFileSync(pinFile, "utf8").trim();
+const pin = "1234";
 const g = new Game(resolve(dir, "festival.sqlite"));
 const tls = process.env.TLS_CERT && process.env.TLS_KEY,
   proto = tls ? "https" : "http";

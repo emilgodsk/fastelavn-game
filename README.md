@@ -18,7 +18,7 @@ npm start
 | Host desk | [Open administration](http://localhost:3000/admin) |
 | Try a controller | [Open the costume booth](http://localhost:3000/join) |
 
-The server listens on all interfaces at port 3000. The terminal prints localhost links and the host PIN. Enter that PIN at the host desk. A new installation uses PIN **1234**, stored in **data/admin-pin.txt** on the host computer. Existing PIN files remain in effect. Keep the PIN and data directory on the host.
+The server listens on all interfaces at port 3000. The terminal prints localhost links and the host PIN. Enter that PIN at the host desk. The administrator PIN is **1234** in both SQLite and browser-host modes.
 
 Use **Enable audio** on the shared display, then its **Fullscreen** button. Phones start silent. In the host desk, **Settings** has independent music, effect and celebration volumes, plus a screen-shake switch.
 
@@ -61,17 +61,16 @@ Choose **Mixed**, **Precise**, **Random** or **Miss** for different timing behav
 
 The server commits accepted actions to **data/festival.sqlite**. A durable resolution identifier prevents the same turn from damaging the barrel twice. The display animates the committed result. Reloading the display reconstructs the queue, damage, crowns and debris.
 
-**Back up a running game** with `npm run backup`. This writes a consistent SQLite snapshot under **data/backups** and checks its integrity. To choose another destination, use `npm run backup -- /path/to/new-file.sqlite`. A backup includes session identities and should be kept private. Back up the PIN file separately.
+**Back up a running game** with `npm run backup`. This writes a consistent SQLite snapshot under **data/backups** and checks its integrity. To choose another destination, use `npm run backup -- /path/to/new-file.sqlite`. A backup includes session identities and should be kept private.
 
 **After an unexpected shutdown**, run `npm start` with the same data directory. An interrupted game opens paused by default. Allow phones to reconnect, check the queue and barrel in the host desk, then resume. A completed game reopens at its results. Automatic resumption is available in live settings.
 
-**To restore an older backup**, stop the server. Keep the existing data directory as a recovery copy. Create a fresh data directory, copy the verified backup into it as **festival.sqlite**, restore the desired **admin-pin.txt**, then start with `DATA_DIR` pointing to that directory. The old database's WAL and SHM files belong with the old database.
+**To restore an older backup**, stop the server. Keep the existing data directory as a recovery copy. Create a fresh data directory, copy the verified backup into it as **festival.sqlite**, then start with `DATA_DIR` pointing to that directory. The old database's WAL and SHM files belong with the old database.
 
 | Option | Purpose |
 | --- | --- |
 | `PORT` | HTTP or HTTPS port, default 3000 |
 | `DATA_DIR` | Persistent local directory, default `./data` |
-| `ADMIN_PIN` | Locally configured administrator PIN instead of the generated file |
 | `JOIN_URL` | Advertised join URL on startup |
 | `TLS_CERT`, `TLS_KEY` | Paths to the certificate chain and private key for HTTPS |
 
@@ -122,7 +121,7 @@ npm run tunnel
 
 The command starts Cloudflare and Fastelavn together. When both are ready, the terminal prints the public join address, local display and host desk links, and the admin PIN. The shared screen shows the join address beneath the QR code. Open the display and host desk through the localhost links printed in the terminal. Press Ctrl+C to stop both processes. When you next run `npm start`, the earlier LAN join address is restored. `PORT` still controls the local port, and `CLOUDFLARED_PATH` can point to an installed binary.
 
-The tunnel requires internet access. Anyone with its public address can reach the game and host login, so protect the host PIN and use a strong `ADMIN_PIN` when sharing publicly. Cloudflare says Quick Tunnels are intended for testing and development. Their random URL changes when restarted, and participants would need to rejoin using the new address. For an event that requires a stable public address, set up a named Cloudflare Tunnel and configure its public hostname as the join URL in **Host desk → Network**. [Cloudflare Quick Tunnel documentation](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/)
+The tunnel requires internet access. Anyone with its public address can reach the game and host login. Cloudflare says Quick Tunnels are intended for testing and development. Their random URL changes when restarted, and participants would need to rejoin using the new address. For an event that requires a stable public address, set up a named Cloudflare Tunnel and configure its public hostname as the join URL in **Host desk → Network**. [Cloudflare Quick Tunnel documentation](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/)
 
 ## Browser host with a relay
 
@@ -145,7 +144,7 @@ npm run build
 RELAY_HOST_KEY='choose-a-long-random-secret' npm run relay
 ```
 
-Open `http://localhost:3000/host` on the host computer. Enter the same relay host key and use the default admin PIN **1234** or choose another PIN of at least four characters. After hosting starts, use the links to open the display, host desk, or join as a player. Enter the chosen PIN in the host desk. The host page must remain open and connected for the game to run.
+Open `http://localhost:3000/host` on the host computer. Enter the same relay host key. The admin PIN is **1234**. After hosting starts, use the links to open the display, host desk, or join as a player. Enter the PIN in the host desk. The host page must remain open and connected for the game to run.
 
 ### Host the relay publicly
 

@@ -19,7 +19,7 @@ export default function HostController() {
   const [showKey, setShowKey] = useState(
     () => !sessionStorage.getItem("fastelavn.relayKey"),
   );
-  const [pin, setPin] = useState("1234");
+  const pin = "1234";
   const [message, setMessage] = useState("");
   const [connected, setConnected] = useState(false);
   const control = useRef(null);
@@ -34,10 +34,8 @@ export default function HostController() {
 
   function start(event) {
     event.preventDefault();
-    if (key.length < 16 || pin.length < 4) {
-      setMessage(
-        "Enter the relay host key and an admin PIN of at least four characters.",
-      );
+    if (key.length < 16) {
+      setMessage("Enter the relay host key.");
       return;
     }
     if (!window.isSecureContext || !crypto.randomUUID) {
@@ -317,11 +315,10 @@ export default function HostController() {
               <label className="field">
                 Admin PIN
                 <input
-                  type="password"
-                  minLength={4}
+                  type="text"
                   value={pin}
-                  onChange={(e) => setPin(e.target.value)}
-                  required
+                  readOnly
+                  aria-label="Admin PIN"
                 />
               </label>
               <button className="btn primary">Start hosting</button>
