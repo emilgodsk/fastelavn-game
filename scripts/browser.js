@@ -140,6 +140,13 @@ try {
   await host.getByRole("button", { name: "Pause game" }).click();
   await phone.getByRole("heading", { name: "Game paused" }).waitFor();
   await host.getByText("Countdown paused").waitFor();
+  await host.getByLabel("Set durability (%)").fill("50");
+  await host.getByRole("button", { name: "Update", exact: true }).click();
+  await host
+    .getByRole("progressbar", { name: "Barrel durability remaining" })
+    .waitFor();
+  await until(() => desk.damage === desk.max * 0.5);
+  await host.waitForFunction(() => document.querySelector('[aria-label="Barrel durability remaining"]')?.getAttribute("aria-valuenow") === "50");
   await phone.reload();
   await phone.getByRole("heading", { name: "Game paused" }).waitFor();
   await phone.getByRole("button", { name: "Edit avatar" }).click();

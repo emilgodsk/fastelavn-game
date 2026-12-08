@@ -40,3 +40,7 @@
 ## Host game overview
 - Added a live host-only barrel illustration using the shared display renderer, durability and remaining boards, crowns, queue and preparation details, current turn countdown and a pace-based game-end estimate.
 - Verified lobby, running and paused views at desktop and mobile widths. All 15 rule tests and the 60-client restart rehearsal passed. The full 41-player browser rehearsal passed after rebuilding.
+
+## Live durability control
+- Added host-authorized adjustment of remaining barrel durability during running or paused games. The next strike remains responsible for any milestone, and existing crowns and broken parts persist.
+- Verified input validation, persistence across restart, unauthorized rejection, the 60-client rehearsal and the complete 41-player browser rehearsal.

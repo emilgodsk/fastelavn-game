@@ -128,6 +128,10 @@ function diagnostics() {
     next: s.actor?.contact || s.next,
     actor: s.actor?.id,
     damage: s.damage,
+    strikeDamage: Object.values(s.resolutions).reduce(
+      (sum, resolution) => sum + resolution.power,
+      0,
+    ),
     max: s.max,
     boards: s.boards,
     simRate: s.simRate,
@@ -221,6 +225,8 @@ function admin(a) {
     }
     case "settings":
       return g.settings(a.values);
+    case "durability":
+      return g.setDurability(a.percent);
     case "url": {
       const u = new URL(a.url);
       must(

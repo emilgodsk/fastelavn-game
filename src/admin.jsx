@@ -106,9 +106,10 @@ function formatDuration(ms) {
     : seconds + "s";
 }
 
-function GameOverview({ world, host }) {
+function GameOverview({ world, host, run }) {
   const canvas = useRef(null);
   const [now, setNow] = useState(Date.now());
+  const [durability, setDurability] = useState("");
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
@@ -130,7 +131,7 @@ function GameOverview({ world, host }) {
   const elapsed =
     world.elapsed +
     (phase === "Running" ? Math.max(0, now + world.clock - world.now) : 0);
-  const average = hits ? host.damage / hits : 0;
+  const average = hits ? host.strikeDamage / hits : 0;
   const boardHits = world.bottom
     ? 9
     : Math.ceil(world.boards / 2) + (world.boards > 1 ? 1 : 0);
@@ -189,6 +190,37 @@ function GameOverview({ world, host }) {
           >
             <div style={{ width: percent + "%" }} />
           </div>
+          {["Running", "Paused"].includes(phase) && (
+            <form
+              className="durability-control"
+              onSubmit={(event) => {
+                event.preventDefault();
+                if (durability === "") return;
+                run("durability", { percent: Number(durability) });
+                setDurability("");
+              }}
+            >
+              <label htmlFor="durability-percent">Set durability (%)</label>
+              <input
+                id="durability-percent"
+                type="number"
+                min="0"
+                max="100"
+                step="1"
+                value={durability}
+                onChange={(event) => setDurability(event.target.value)}
+                placeholder={String(Math.round(percent))}
+                required
+              />
+              <button className="btn" type="submit">
+                Update
+              </button>
+              <p>
+                Changes apply immediately. The next strike determines any barrel
+                milestone.
+              </p>
+            </form>
+          )}
           {started && percent === 0 && world.boards > 0 && (
             <p className="overview-note">
               The remaining boards must still fall to finish the game.
@@ -257,10 +289,20 @@ function GameOverview({ world, host }) {
         </div>
       </div>
       <div className="overview-extra">
-        <span><b>Up next</b> {people[queue[1]]?.name || "—"}</span>
-        <span><b>Prepared</b> {preparedCount} locked</span>
-        <span><b>Strongest</b> {hits ? world.best + "%" : "—"}</span>
-        {host.firstPassRemaining > 0 && <span><b>First strikes remaining</b> {host.firstPassRemaining}</span>}
+        <span>
+          <b>Up next</b> {people[queue[1]]?.name || "—"}
+        </span>
+        <span>
+          <b>Prepared</b> {preparedCount} locked
+        </span>
+        <span>
+          <b>Strongest</b> {hits ? world.best + "%" : "—"}
+        </span>
+        {host.firstPassRemaining > 0 && (
+          <span>
+            <b>First strikes remaining</b> {host.firstPassRemaining}
+          </span>
+        )}
       </div>
     </section>
   );
@@ -367,7 +409,7 @@ export function Admin({ world: w, host: h, online, error, setError }) {
                     <h2>Game controls</h2>
                     <Tag tone="mint">{phase}</Tag>
                   </div>
-                  <GameOverview world={w} host={h} />
+                  <GameOverview world={w} host={h} run={run} />
                   <div className="buttons">
                     {phase === "Lobby" ? (
                       <>

@@ -423,6 +423,17 @@ export class Game {
     Object.assign(this.s.settings, values);
     for (const k of liveKeys) this.s.rules[k] = this.s.settings[k];
   }
+  setDurability(percent) {
+    ensure(
+      ["Running", "Paused"].includes(this.s.phase) && this.s.max > 0,
+      "Start or resume a game before adjusting durability.",
+    );
+    ensure(
+      Number.isFinite(percent) && percent >= 0 && percent <= 100,
+      "Choose a durability from 0 to 100 percent.",
+    );
+    this.s.damage = this.s.max * (1 - percent / 100);
+  }
   resolve(id, turn, now = Date.now()) {
     const s = this.s;
     if (s.resolutions[turn]) return false;

@@ -1832,5 +1832,41 @@ summary {
     flex-wrap: wrap;
   }
 }
-.overview-extra { display:flex; flex-wrap:wrap; gap:8px 18px; border-top:1px dashed #c1cbb8; margin-top:16px; padding-top:12px; color:#5f6b5b; font-size:12px; }
-.overview-extra b { color:#334c3d; margin-right:4px; }
+.overview-extra {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  border-top: 1px dashed #c1cbb8;
+  margin-top: 16px;
+  padding-top: 12px;
+  color: #5f6b5b;
+  font-size: 12px;
+}
+.overview-extra b {
+  color: #334c3d;
+  margin-right: 4px;
+}
+.durability-control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin: -4px 0 16px;
+}
+.durability-control label {
+  font-size: 12px;
+  font-weight: 700;
+}
+.durability-control input {
+  width: 76px;
+  min-height: 36px;
+  padding: 6px 8px;
+}
+.durability-control .btn {
+  min-height: 36px;
+  padding: 6px 12px;
+}
+.durability-control p {
+  flex-basis: 100%;
+  font-size: 11px;
+}

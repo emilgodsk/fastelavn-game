@@ -318,3 +318,40 @@ test("A repeated join from another tab recovers the first committed identity", (
   assert.ok(!publicState.includes(entry));
   assert.ok(!publicState.includes(first.token));
 });
+test("Host durability adjustments preserve milestones and survive restart", (t) => {
+  const dir = mkdtempSync(path(tmpdir(), "fastelavn-adjust-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const file = path(dir, "game.sqlite");
+  let g = new Game(file, zero),
+    a = join(g),
+    b = join(g);
+  assert.throws(() => g.setDurability(50));
+  g.settings({ durability: 100 });
+  g.start(zero);
+  assert.throws(() => g.setDurability(-1));
+  assert.throws(() => g.setDurability(101));
+  assert.throws(() => g.setDurability(NaN));
+  g.setDurability(0);
+  assert.equal(g.s.damage, 100);
+  assert.equal(g.s.queen, null);
+  assert.equal(g.s.boards, 16);
+  hit(g, zero + 1000);
+  assert.equal(g.s.queen, a.id);
+  g.pause(zero + 2000);
+  g.setDurability(80);
+  assert.equal(g.s.boards, 16);
+  assert.equal(g.s.queen, a.id);
+  g.save(zero + 2000);
+  g.close();
+  g = new Game(file, zero + 3000);
+  assert.equal(g.s.phase, "Paused");
+  assert.equal(Math.round(g.s.max - g.s.damage), 80);
+  assert.equal(g.s.queen, a.id);
+  g.resume(zero + 4000);
+  g.setDurability(0);
+  hit(g, zero + 5000);
+  assert.equal(g.s.king, null);
+  assert.ok(g.s.boards > 0);
+  assert.equal(g.s.queue[0], a.id);
+  g.close();
+});

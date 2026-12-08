@@ -79,6 +79,10 @@ try {
     ask(players[0].sock, "admin", { action: "pause" }),
     /Host access/,
   );
+  await assert.rejects(
+    ask(players[0].sock, "admin", { action: "durability", percent: 0 }),
+    /Host access/,
+  );
   await ask(host, "admin", {
     action: "settings",
     values: { durability: 1200, grace: 6 },
@@ -121,7 +125,9 @@ try {
   assert.ok(world.king && world.queen);
   assert.equal(world.boards, 0);
   assert.ok(world.hits >= 40);
-  await until(() => desk.people.reduce((sum, p) => sum + p.stats.count, 0) === world.hits);
+  await until(
+    () => desk.people.reduce((sum, p) => sum + p.stats.count, 0) === world.hits,
+  );
   assert.equal(
     desk.people.reduce((sum, p) => sum + p.stats.count, 0),
     world.hits,
