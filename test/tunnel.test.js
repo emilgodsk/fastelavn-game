@@ -114,3 +114,76 @@ test("Quick Tunnel advertises its URL and restores the previous LAN URL", async 
   const restored = await connect();
   assert.equal(restored.joinUrl, "http://10.2.3.4:" + port + "/join");
 });
+
+test("Browser-host tunnel starts the relay and prints a usable host key", async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "fastelavn-host-tunnel-"));
+  const fake = join(dir, "cloudflared");
+  writeFileSync(
+    fake,
+    '#!/bin/sh\nprintf "https://festival-host.trycloudflare.com\\n" >&2\nexec sleep 120\n',
+    { mode: 0o700 },
+  );
+  const listener = createServer();
+  listener.listen(0, "127.0.0.1");
+  await once(listener, "listening");
+  const port = listener.address().port;
+  await new Promise((resolve) => listener.close(resolve));
+  const env = { ...process.env, PORT: String(port), CLOUDFLARED_PATH: fake };
+  delete env.JOIN_URL;
+  delete env.RELAY_HOST_KEY;
+  const proc = spawn(process.execPath, ["scripts/tunnel.js", "--host"], {
+    env,
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  let socket,
+    output = "";
+  t.after(async () => {
+    socket?.disconnect();
+    if (proc.exitCode === null && proc.signalCode === null) {
+      const done = once(proc, "exit");
+      proc.kill("SIGTERM");
+      await done;
+    }
+    rmSync(dir, { recursive: true, force: true });
+  });
+  await new Promise((resolve, reject) => {
+    const timer = setTimeout(
+      () => reject(Error("Startup timed out: " + output)),
+      8000,
+    );
+    for (const stream of [proc.stdout, proc.stderr])
+      stream.on("data", (chunk) => {
+        output += chunk;
+        if (output.includes("Fastelavn relay · port")) {
+          clearTimeout(timer);
+          resolve();
+        }
+      });
+    proc.once("error", reject);
+    proc.once("exit", (code) => {
+      clearTimeout(timer);
+      reject(Error("Exited " + code + ": " + output));
+    });
+  });
+  assert.match(
+    output,
+    /Host page · https:\/\/festival-host\.trycloudflare\.com\/host/,
+  );
+  const key = output.match(/Host key · ([a-f0-9]{48})/)?.[1];
+  assert.ok(key);
+  socket = io("http://127.0.0.1:" + port, {
+    forceNew: true,
+    reconnection: false,
+  });
+  await once(socket, "connect");
+  const result = await new Promise((resolve, reject) =>
+    socket
+      .timeout(4000)
+      .emit("host-register", { key }, (error, value) =>
+        error ? reject(error) : resolve(value),
+      ),
+  );
+  assert.equal(result.ok, true);
+  const response = await fetch("http://127.0.0.1:" + port + "/host");
+  assert.equal(response.status, 200);
+});

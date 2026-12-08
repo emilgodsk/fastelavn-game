@@ -128,6 +128,16 @@ The tunnel requires internet access. Anyone with its public address can reach th
 
 Browser-host mode lets a computer run the authoritative game in a browser tab. The public Node.js relay forwards participant messages and serves the app. It has no game database. The host browser stores the game in its local storage, including queue, identities, prepared strikes, barrel and settings.
 
+### Start the browser host with a Cloudflare Quick Tunnel
+
+After installing and building the app and installing `cloudflared`, stop any server using port 3000 and run:
+
+```sh
+npm run host:tunnel
+```
+
+Open the printed **Host page** on the host computer, enter the printed **Host key**, and choose an admin PIN. Keep the host page and terminal open. The QR code displays the public join address. Press Ctrl+C to stop the relay and tunnel. You may set `RELAY_HOST_KEY` to use your own key.
+
 ### Run the relay locally
 
 ```sh

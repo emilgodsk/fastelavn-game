@@ -9,6 +9,7 @@
   "scripts": {
     "start": "node server/main.js",
     "tunnel": "node scripts/tunnel.js",
+    "host:tunnel": "node scripts/tunnel.js --host",
     "relay": "node server/relay.js",
     "dev": "node --watch server/main.js --dev",
     "build": "vite build",

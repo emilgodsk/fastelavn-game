@@ -1,5 +1,15 @@
 import { spawn } from "node:child_process";
 import { createServer } from "node:net";
+import { randomBytes } from "node:crypto";
+
+const browserHost = process.argv.includes("--host");
+const relayKey = browserHost
+  ? process.env.RELAY_HOST_KEY || randomBytes(24).toString("hex")
+  : null;
+if (browserHost && relayKey.length < 16) {
+  console.error("RELAY_HOST_KEY must be at least 16 characters.");
+  process.exit(1);
+}
 
 const port = Number(process.env.PORT || 3000);
 if (!Number.isInteger(port) || port < 1 || port > 65535) {
@@ -25,7 +35,7 @@ try {
   );
   process.exit(1);
 }
-const secure = !!(process.env.TLS_CERT && process.env.TLS_KEY);
+const secure = !browserHost && !!(process.env.TLS_CERT && process.env.TLS_KEY);
 const origin = (secure ? "https" : "http") + "://localhost:" + port;
 const args = ["tunnel", "--no-autoupdate", "--url", origin];
 if (secure) args.push("--no-tls-verify");
@@ -61,11 +71,21 @@ function inspect(chunk, stream) {
   started = true;
   clearTimeout(timeout);
   const url = match[0].toLowerCase();
-  console.log("\nPublic join address · " + url + "/join");
-  server = spawn(process.execPath, ["server/main.js"], {
-    env: { ...process.env, FASTELAVN_TUNNEL_URL: url },
-    stdio: "inherit",
-  });
+  if (browserHost) {
+    console.log("\nHost page · " + url + "/host");
+    console.log("Host key · " + relayKey);
+  }
+  console.log("Public join address · " + url + "/join");
+  server = spawn(
+    process.execPath,
+    [browserHost ? "server/relay.js" : "server/main.js"],
+    {
+      env: browserHost
+        ? { ...process.env, RELAY_HOST_KEY: relayKey }
+        : { ...process.env, FASTELAVN_TUNNEL_URL: url },
+      stdio: "inherit",
+    },
+  );
   server.on("error", (error) =>
     stop(1, "Could not start Fastelavn: " + error.message),
   );

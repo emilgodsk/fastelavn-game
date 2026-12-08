@@ -59,3 +59,7 @@
 - Added a public relay mode with an authoritative host browser and local browser storage. The existing SQLite mode remains the default.
 - Added relay key authorization, host PIN, disconnect pausing, QR generation, reconnection, and shared gameplay rules.
 - Verified a 40-client browser-host rehearsal including a host refresh, locked strike recovery, a mobile participant, QR generation, and both crowns. A public HTTPS relay with a browser host and remote participant was also verified using a temporary tunnel. A Render deployment and real event-network testing remain to be verified.
+
+## Single-command browser host tunnel
+- Added `npm run host:tunnel` to start the relay and Cloudflare together with a generated host key and printed host URL. The original `npm run tunnel` remains the SQLite mode.
+- Verified the command with a real Cloudflare HTTPS host and participant, plus automated coverage of its generated key and relay startup.
