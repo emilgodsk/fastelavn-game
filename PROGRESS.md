@@ -153,3 +153,8 @@
 - New installs and full resets now use Open Finance Mastercard by default. Renamed the former default look to **Classic** in the selector.
 - Existing SQLite and browser-host saves migrate their old `default` theme selection to Open Finance Mastercard.
 - Verification: production build and all 22 automated tests passed. The 41-player browser rehearsal verified the default selection, Classic/Open Finance/Mastercard switching and full reset, and passed at 60 FPS with no browser errors. Inspected the Mastercard display screenshot.
+
+## Mobile player viewport scrolling
+
+- Use the small/dynamic viewport height on phones and disable vertical rubber-band overscroll on the player route. Player pages remain scrollable when content exceeds the viewport, such as the full costume choices.
+- Browser verification: 390 × 844 phone checks confirm the queue pass, live countdown, and results fit without page scrolling, while the longer costume chooser remains scrollable. Full 41-player rehearsals passed in Chromium and WebKit at 60 FPS with no browser errors.

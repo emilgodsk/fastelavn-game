@@ -61,6 +61,20 @@ try {
   });
   const snap = (p, name) =>
     p.screenshot({ path: dir + "/" + name + ".png", fullPage: true });
+  const phonePageHeight = () =>
+    phone.evaluate(() => ({
+      page: document.documentElement.scrollHeight,
+      viewport: window.innerHeight,
+      overscroll: getComputedStyle(document.documentElement).overscrollBehaviorY,
+    }));
+  const assertPhoneFits = async (stage) => {
+    const { page, viewport, overscroll } = await phonePageHeight();
+    assert.ok(
+      page <= viewport + 1,
+      `${stage} should fit the phone viewport (${page}px page / ${viewport}px viewport)`,
+    );
+    assert.equal(overscroll, "none");
+  };
   await Promise.all([
     display.goto(env.url + "/display"),
     host.goto(env.url + "/admin"),
@@ -95,6 +109,11 @@ try {
     env.url + "/join",
   );
   await snap(phone, "02-costume-booth");
+  const boothHeight = await phonePageHeight();
+  assert.ok(
+    boothHeight.page > boothHeight.viewport,
+    "The costume booth should remain vertically scrollable when its choices exceed the viewport.",
+  );
   await host.getByLabel("Administrator PIN").fill(env.pin);
   await host.getByRole("button", { name: "Open host desk" }).click();
   await host.getByRole("heading", { name: "Game controls" }).waitFor();
@@ -126,6 +145,7 @@ try {
     .getByRole("button", { name: "Join the queue", exact: true })
     .click();
   await phone.getByRole("heading", { name: "You’re in the queue!" }).waitFor();
+  await assertPhoneFits("Queue pass");
   await phone.waitForFunction(() => {
     const heading = document.querySelector(".player-heading .fit-name");
     const text = heading?.firstElementChild;
@@ -202,6 +222,7 @@ try {
     name: "Your turn countdown",
   });
   await turnTimer.waitFor();
+  await assertPhoneFits("Strike countdown");
   const firstCountdown = Number(
     await turnTimer.getAttribute("data-remaining-ms"),
   );
@@ -277,6 +298,7 @@ try {
     .waitFor();
   await snap(display, "07-crowns");
   await snap(phone, "08-results");
+  await assertPhoneFits("Festival results");
   assert.ok(world.king);
   await host.getByRole("button", { name: "Network", exact: true }).click();
   await snap(host, "09-network");
