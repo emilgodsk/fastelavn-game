@@ -288,12 +288,13 @@ h3 {
   height: clamp(390px, calc(100svh - 345px), 900px);
   min-height: 26vw;
   max-height: 48vw;
-  background: #8abec3;
+  background: #263d38;
 }
 .world > canvas {
   display: block;
   width: 100%;
   height: 100%;
+  object-fit: contain;
 }
 .location {
   position: absolute;

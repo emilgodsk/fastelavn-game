@@ -167,6 +167,7 @@ try {
     [1920, 1080],
     [2560, 1440],
     [3840, 2160],
+    [2560, 1080],
   ]) {
     await display.setViewportSize({ width, height });
     await wait(160);
@@ -177,7 +178,7 @@ try {
     assert.ok(
       await display
         .locator(".world > canvas[aria-label]")
-        .evaluate((e, w) => e.width >= w * 0.88, width),
+        .evaluate((e) => Math.abs(e.width / e.height - 1400 / 650) < 0.005),
     );
   }
   await ask(operator, "admin", { action: "reset", keep: true, confirm: true });

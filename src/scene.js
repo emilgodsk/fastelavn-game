@@ -333,7 +333,7 @@ export function startScene(canvas, world, sound) {
   staticLayer.className = "scenery";
   staticLayer.setAttribute("aria-hidden", "true");
   canvas.before(staticLayer);
-  staticLayer.width = bg.naturalWidth || 1672;
+  staticLayer.width = 1680;
   staticLayer.height = 780;
   const sc = staticLayer.getContext("2d");
   function backdrop() {
@@ -368,12 +368,13 @@ export function startScene(canvas, world, sound) {
     const width = canvas.clientWidth,
       height = canvas.clientHeight,
       ratio = Math.min(devicePixelRatio || 1, 2);
+    const scale = Math.min(width / W, height / H);
     if (
-      canvas.width !== Math.round(width * ratio) ||
-      canvas.height !== Math.round(height * ratio)
+      canvas.width !== Math.round(W * scale * ratio) ||
+      canvas.height !== Math.round(H * scale * ratio)
     ) {
-      canvas.width = Math.round(width * ratio);
-      canvas.height = Math.round(height * ratio);
+      canvas.width = Math.round(W * scale * ratio);
+      canvas.height = Math.round(H * scale * ratio);
     }
     c.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
     c.clearRect(0, 0, W, H);
@@ -443,7 +444,7 @@ export function startScene(canvas, world, sound) {
         dy = Math.cos(ts * 0.09) * f * 0.5;
       c.translate(dx, dy);
       staticLayer.style.transform =
-        "translate(" + (dx * width) / W + "px," + (dy * height) / H + "px)";
+        "translate(" + dx * scale + "px," + dy * scale + "px)";
     } else if (staticLayer.style.transform) staticLayer.style.transform = "";
 
     for (const [x, hue, phase] of [

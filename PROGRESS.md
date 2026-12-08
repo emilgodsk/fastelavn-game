@@ -16,3 +16,7 @@
 ## Outstanding requirements and known issues
 - A physical phone, event Wi-Fi, projector visibility and venue audio need an on-site rehearsal. The event-day checklist is in README.md.
 - Final repeat passed with 60 connected participants and a 41-player browser rehearsal.
+
+## Wide-screen display
+- Preserved the playground canvas aspect ratio and centered it within the display, with dark margins where the screen has extra space.
+- Verified the complete browser rehearsal and canvas proportions through 2560 × 1080 and 3840 × 2160. The 41-player display measured 60 FPS locally.
