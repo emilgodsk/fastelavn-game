@@ -254,7 +254,7 @@ export default function HostController() {
         send(id, "world", game.public());
       });
       socket.on("host-disconnect", disconnectClient);
-      const timer = setInterval(() => {
+      function advance() {
         if (!active) return;
         try {
           if (game.tick()) {
@@ -269,7 +269,9 @@ export default function HostController() {
             "Browser storage failed. Reopen this page to recover the last saved state.",
           );
         }
-      }, 35);
+      }
+      socket.on("host-tick", advance);
+      const timer = setInterval(advance, 35);
       control.current = {
         close() {
           clearInterval(timer);

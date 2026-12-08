@@ -15,7 +15,7 @@ test("Quick Tunnel advertises its URL and restores the previous LAN URL", async 
   const fake = join(dir, "cloudflared");
   writeFileSync(
     fake,
-    '#!/bin/sh\nprintf "https://festival-test.trycloudflare.com\\n" >&2\nexec sleep 120\n',
+    '#!/bin/sh\nprintf "https://festival-test.trycloudflare.com\\nRegistered tunnel connection\\n" >&2\nexec sleep 120\n',
     { mode: 0o700 },
   );
   const listener = createServer();
@@ -46,7 +46,13 @@ test("Quick Tunnel advertises its URL and restores the previous LAN URL", async 
       for (const stream of [proc.stdout, proc.stderr])
         stream.on("data", (chunk) => {
           output += chunk;
-          if (output.includes("Host PIN ·")) {
+          if (
+            output.includes(
+              script === "scripts/tunnel.js"
+                ? "Keep this terminal open."
+                : "Host PIN ·",
+            )
+          ) {
             clearTimeout(timeout);
             resolve();
           }
@@ -57,6 +63,7 @@ test("Quick Tunnel advertises its URL and restores the previous LAN URL", async 
         reject(Error("Exited " + code + ": " + output));
       });
     });
+    return output;
   }
   async function stop() {
     socket?.disconnect();
@@ -98,7 +105,12 @@ test("Quick Tunnel advertises its URL and restores the previous LAN URL", async 
     url: "http://10.2.3.4:" + port + "/join",
   });
   await stop();
-  await start("scripts/tunnel.js");
+  const tunnelOutput = await start("scripts/tunnel.js");
+  assert.match(
+    tunnelOutput,
+    /Join page · https:\/\/festival-test\.trycloudflare\.com\/join/,
+  );
+  assert.match(tunnelOutput, /Admin PIN · test-host/);
   const state = await connect();
   assert.equal(state.joinUrl, "https://festival-test.trycloudflare.com/join");
   const response = await fetch("http://127.0.0.1:" + port + "/qr.png");

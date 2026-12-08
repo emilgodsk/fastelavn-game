@@ -72,3 +72,9 @@
 - Quick Tunnel host links carry the relay key automatically, so hosts no longer need to enter it. The join link stays separate.
 - Set 1234 as the default admin PIN for browser hosts and new SQLite installations. Existing SQLite PIN files remain unchanged.
 - Verified the default PIN and key-free host flow with the 40-client browser-host rehearsal and all 18 automated tests.
+
+## SQLite tunnel readiness output and freeze fixes
+- `npm run tunnel` now waits for both the SQLite server and Cloudflare's registered tunnel connection, then prints the local display and admin links, the active PIN, and the complete public join URL together. Cloudflare warnings and errors remain visible.
+- Fixed two browser-host failure conditions found during freeze investigation: background-tab timer throttling could stall the host-owned game clock, and large snapshots from full queues could exceed the relay's Socket.IO packet limit. The relay now sends a lightweight clock signal to the host and allows larger host snapshots while preserving a small per-player action limit.
+- Verified the real SQLite `npm run tunnel` path through a Cloudflare Quick Tunnel; the public join, timing submission and barrel strike succeeded. Automated tunnel checks passed (18/18). SQLite load rehearsal passed with 40 initial and 60 peak participants, 40 strikes, both crowns, a restart recovery, and a 2 ms p95 strike-lock acknowledgement. The 41-player browser rehearsal passed with QR decoding, 60 FPS display, and no page or console errors. The browser-host recovery rehearsal passed with a deliberately throttled host timer and a 60-player queue restored after refresh.
+- Known operational note: switching from browser-host mode to SQLite starts a separate game and does not migrate browser localStorage state. Stop the currently running `host:tunnel` before starting `npm run tunnel`, since both use port 3000.

@@ -45,6 +45,7 @@ const localBinary = resolve("data/bin/cloudflared");
 const executable =
   process.env.CLOUDFLARED_PATH ||
   (existsSync(localBinary) ? localBinary : "cloudflared");
+console.log("Starting Cloudflare tunnel…");
 const tunnel = spawn(executable, args, {
   stdio: ["ignore", "pipe", "pipe"],
 });
@@ -56,15 +57,11 @@ let server,
   relayReady = false,
   published = false,
   publicUrl = "",
+  sqlitePin = "",
   logRemainder = "";
 const timeout = setTimeout(
   () =>
-    stop(
-      1,
-      browserHost
-        ? "Cloudflare and the relay did not become ready within 60 seconds."
-        : "Cloudflare did not provide a tunnel URL within 60 seconds.",
-    ),
+    stop(1, "Cloudflare and Fastelavn did not become ready within 60 seconds."),
   60000,
 );
 
@@ -80,40 +77,43 @@ function stop(code, message) {
   process.exitCode = code;
 }
 function publish() {
-  if (!browserHost || published || !tunnelReady || !relayReady || !publicUrl)
-    return;
+  if (published || !tunnelReady || !relayReady || !publicUrl) return;
   published = true;
   clearTimeout(timeout);
   console.log("\nFastelavn is ready");
-  console.log(
-    "Host page · " + publicUrl + "/host#key=" + encodeURIComponent(relayKey),
-  );
-  console.log("Admin PIN · 1234");
+  if (browserHost) {
+    console.log(
+      "Host page · " + publicUrl + "/host#key=" + encodeURIComponent(relayKey),
+    );
+    console.log("Admin PIN · 1234");
+  } else {
+    console.log("Display · " + origin + "/display");
+    console.log("Host desk · " + origin + "/admin");
+    console.log("Admin PIN · " + sqlitePin);
+  }
   console.log("Join page · " + publicUrl + "/join");
   console.log("Keep this terminal open. Press Ctrl+C to stop.");
 }
 function inspect(chunk, stream) {
   const text = chunk.toString();
-  if (browserHost) {
+  {
     logRemainder += text;
     const lines = logRemainder.split("\n");
     logRemainder = lines.pop();
     for (const line of lines) {
       if (/\b(?:WRN|ERR|FTL)\b/.test(line)) stream.write(line + "\n");
     }
-  } else stream.write(text);
+  }
   buffer = (buffer + text).slice(-4096);
-  if (browserHost && buffer.includes("Registered tunnel connection")) {
+  if (buffer.includes("Registered tunnel connection")) {
     tunnelReady = true;
     publish();
   }
   const match = buffer.match(/https:\/\/[a-z0-9-]+\.trycloudflare\.com\b/i);
   if (!match || started) return;
   started = true;
-  if (!browserHost) clearTimeout(timeout);
   const url = match[0].toLowerCase();
   publicUrl = url;
-  if (!browserHost) console.log("\nPublic join address · " + url + "/join");
   server = spawn(
     process.execPath,
     [browserHost ? "server/relay.js" : "server/main.js"],
@@ -121,22 +121,27 @@ function inspect(chunk, stream) {
       env: browserHost
         ? { ...process.env, RELAY_HOST_KEY: relayKey }
         : { ...process.env, FASTELAVN_TUNNEL_URL: url },
-      stdio: browserHost ? ["ignore", "pipe", "pipe"] : "inherit",
+      stdio: ["ignore", "pipe", "pipe"],
     },
   );
-  if (browserHost) {
-    let output = "";
-    server.stdout.on("data", (chunk) => {
-      const text = chunk.toString();
-      process.stdout.write(text);
-      output = (output + text).slice(-4096);
-      if (output.includes("Open /host on the host computer")) {
+  let output = "";
+  server.stdout.on("data", (chunk) => {
+    const text = chunk.toString();
+    process.stdout.write(text);
+    output = (output + text).slice(-4096);
+    if (browserHost && output.includes("Open /host on the host computer")) {
+      relayReady = true;
+      publish();
+    } else if (!browserHost) {
+      const match = output.match(/Host PIN · ([^\r\n]+)\r?\n/);
+      if (match) {
+        sqlitePin = match[1];
         relayReady = true;
         publish();
       }
-    });
-    server.stderr.on("data", (chunk) => process.stderr.write(chunk));
-  }
+    }
+  });
+  server.stderr.on("data", (chunk) => process.stderr.write(chunk));
   server.on("error", (error) =>
     stop(1, "Could not start Fastelavn: " + error.message),
   );

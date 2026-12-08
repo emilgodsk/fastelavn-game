@@ -60,6 +60,12 @@ try {
     page.on("pageerror", (error) => pageErrors.push(error.message)),
   );
   host.on("pageerror", (error) => pageErrors.push(error.message));
+  // Simulate intensive background-tab throttling without waiting five minutes.
+  await host.addInitScript(() => {
+    const original = window.setInterval;
+    window.setInterval = (callback, delay, ...args) =>
+      original(callback, delay === 35 ? 60000 : delay, ...args);
+  });
   await host.goto(url + "/host#key=" + key);
   assert.equal(await host.getByLabel("Relay host key").count(), 0);
   assert.equal(await host.getByLabel("Admin PIN").inputValue(), "1234");
@@ -114,14 +120,14 @@ try {
   );
 
   const participants = await Promise.all(
-    Array.from({ length: 40 }, async (_, i) => {
+    Array.from({ length: 59 }, async (_, i) => {
       const s = io(url, { forceNew: true });
       sockets.push(s);
       await once(s, "connect");
       let me;
       s.on("me", (v) => (me = v));
       const joined = await call(s, "join", {
-        name: "Guest " + i,
+        name: "🦊".repeat(18) + String(i).padStart(2, "0"),
         avatar: defaultAvatar,
       });
       return {
@@ -133,7 +139,8 @@ try {
       };
     }),
   );
-  await wait(() => world?.queue.length === 41);
+  await wait(() => world?.queue.length === 60);
+  assert.ok(Buffer.byteLength(JSON.stringify(world)) > 16384);
   assert.ok(!JSON.stringify(world).includes(participants[0].joined.token));
   await assert.rejects(
     call(participants[0].s, "admin", { action: "pause" }),
@@ -147,6 +154,25 @@ try {
   await call(p.s, "begin", { challenge: c.id, turn: c.turn });
   await call(p.s, "strike", { challenge: c.id, turn: c.turn, elapsed: 0 });
   await wait(() => p.me?.locked);
+  // A background-throttled host must still advance a turn.
+  await wait(() => world?.hits >= 1);
+  // Prepare another strike so recovery verifies an unresolved lock.
+  const next = participants.find(
+    (player) => player.me?.c && player.me.id !== p.me.id,
+  );
+  if (next) {
+    const challenge = next.me.c;
+    await call(next.s, "begin", {
+      challenge: challenge.id,
+      turn: challenge.turn,
+    });
+    await call(next.s, "strike", {
+      challenge: challenge.id,
+      turn: challenge.turn,
+      elapsed: 0,
+    });
+    await wait(() => next.me?.locked);
+  }
   await host.reload();
   assert.equal(await host.getByLabel("Relay host key").count(), 0);
   await host.getByRole("button", { name: "Start hosting" }).click();
@@ -156,8 +182,8 @@ try {
     JSON.parse(localStorage.getItem("fastelavn.host.game.v1")),
   );
   assert.equal(saved.phase, "Paused");
-  assert.equal(saved.queue.length, 41);
-  assert.ok(saved.people[p.joined.id].locked);
+  assert.equal(saved.queue.length, 60);
+  if (next) assert.ok(saved.people[next.joined.id].locked);
   await phone.getByRole("heading", { name: "Game paused" }).waitFor();
   assert.equal(
     await phone.evaluate(() => localStorage.getItem("bb.session")),
@@ -189,11 +215,11 @@ try {
   await wait(() => world?.phase === "Running");
   await wait(() => world?.phase === "Finished");
   assert.ok(world.queen && world.king);
-  assert.ok(world.hits >= 41);
+  assert.ok(world.hits >= 60);
   assert.deepEqual(pageErrors, []);
   await phoneContext.close();
   console.log(
-    "Host browser recovered 40-player queue and locked strike after refresh.",
+    "Host browser advanced with throttled timers and recovered a 60-player queue after refresh.",
   );
 } finally {
   sockets.forEach((s) => s.disconnect());

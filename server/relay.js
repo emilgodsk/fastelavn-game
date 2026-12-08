@@ -23,7 +23,9 @@ app.get(["/", "/display", "/admin", "/join", "/play", "/host"], (req, res) =>
 );
 const server = createServer(app);
 const io = new Server(server, {
-  maxHttpBufferSize: 16384,
+  // Host snapshots and diagnostics can exceed 16 KiB with a full queue.
+  // Player actions are still limited individually below.
+  maxHttpBufferSize: 1024 * 1024,
   allowRequest(req, done) {
     try {
       done(
@@ -37,6 +39,11 @@ const io = new Server(server, {
   },
 });
 let host = null;
+// Incoming relay messages keep the browser-owned game clock moving even
+// when the host tab's JavaScript timers are throttled in the background.
+setInterval(() => {
+  if (host) host.volatile.emit("host-tick");
+}, 100).unref();
 const attempts = new Map();
 function limit(address, kind, maximum) {
   const key = kind + ":" + address;
@@ -63,6 +70,7 @@ io.on("connection", (socket) => {
       return ack({ ok: false, error: "Too many attempts. Try again later." });
     if (
       typeof data?.key !== "string" ||
+      data.key.length > 1024 ||
       !timingSafeEqual(digest(data.key), digest(hostKey))
     ) {
       return ack({ ok: false, error: "Incorrect host key." });
@@ -102,6 +110,8 @@ io.on("connection", (socket) => {
         });
       if (!data || typeof data !== "object" || Array.isArray(data))
         return ack({ ok: false, error: "Invalid message." });
+      if (Buffer.byteLength(JSON.stringify(data)) > 16384)
+        return ack({ ok: false, error: "Message is too large." });
       if (!host)
         return ack({ ok: false, error: "The host is offline. Please wait." });
       host
