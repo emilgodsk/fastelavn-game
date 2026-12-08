@@ -1,0 +1,35 @@
+{
+  "name": "fastelavn",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node server/main.js",
+    "dev": "node --watch server/main.js --dev",
+    "build": "vite build",
+    "test": "node --test test/*.test.js",
+    "test:load": "node scripts/load.js",
+    "test:browser": "node scripts/browser.js",
+    "backup": "node scripts/backup.js"
+  },
+  "dependencies": {
+    "@fontsource/barlow-condensed": "^5.2.0",
+    "@fontsource/dm-sans": "^5.2.0",
+    "express": "^5.1.0",
+    "lucide-react": "^0.468.0",
+    "qrcode": "^1.5.4",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "socket.io": "^4.8.1",
+    "socket.io-client": "^4.8.1"
+  },
+  "devDependencies": {
+    "jsqr": "^1.4.0",
+    "playwright": "^1.55.0",
+    "pngjs": "^7.0.0",
+    "vite": "^7.0.0"
+  }
+}

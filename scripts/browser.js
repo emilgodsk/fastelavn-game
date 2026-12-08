@@ -1,0 +1,207 @@
+import { chromium, webkit } from "playwright";
+import assert from "node:assert/strict";
+import jsQR from "jsqr";
+import { PNG } from "pngjs";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { rehearsal, ask, client, until, wait } from "./rehearsal.js";
+const env = await rehearsal(),
+  useWebKit = process.env.MOBILE_ENGINE === "webkit",
+  dir = useWebKit ? "test-results/webkit" : "test-results",
+  errors = [],
+  external = [],
+  consoleErrors = [];
+mkdirSync(dir, { recursive: true });
+let browser, controllerBrowser, operator;
+try {
+  browser = await chromium.launch({
+    channel: process.env.BROWSER_CHANNEL || "chrome",
+    headless: true,
+    args: [
+      "--disable-background-networking",
+      "--disable-background-timer-throttling",
+      "--disable-renderer-backgrounding",
+      "--disable-backgrounding-occluded-windows",
+      "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1",
+    ],
+  });
+  controllerBrowser = useWebKit ? await webkit.launch() : browser;
+  const ctx = await browser.newContext({
+      viewport: { width: 1440, height: 900 },
+      serviceWorkers: "block",
+    }),
+    mobile = await controllerBrowser.newContext({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+      deviceScaleFactor: 1,
+    });
+  for (const context of [ctx, mobile]) {
+    await context.route("**/*", (r) => {
+      if (new URL(r.request().url()).origin !== env.url) {
+        external.push(r.request().url());
+        return r.abort();
+      }
+      return r.continue();
+    });
+    context.on("page", (p) => {
+      p.on("pageerror", (e) => errors.push(e.message));
+      p.on("console", (m) => {
+        if (m.type() === "error") consoleErrors.push(m.text());
+      });
+    });
+  }
+  const display = await ctx.newPage(),
+    host = await ctx.newPage(),
+    phone = await mobile.newPage();
+  const snap = (p, name) =>
+    p.screenshot({ path: dir + "/" + name + ".png", fullPage: true });
+  await Promise.all([
+    display.goto(env.url + "/display"),
+    host.goto(env.url + "/admin"),
+    phone.goto(env.url + "/join"),
+  ]);
+  await display.getByText("Connected", { exact: true }).waitFor();
+  await display.getByText("Fastelavn", { exact: true }).waitFor();
+  assert.match(await display.title(), /^Fastelavn/);
+  await display.getByRole("button", { name: "Enable audio" }).click();
+  await display.getByRole("button", { name: "Mute audio" }).waitFor();
+  await display.evaluate(() => document.fonts.ready);
+  await wait(300);
+  await snap(display, "01-lobby");
+  const pass = PNG.sync.read(await display.locator(".join-pass").screenshot());
+  assert.equal(
+    jsQR(new Uint8ClampedArray(pass.data), pass.width, pass.height)?.data,
+    env.url + "/join",
+  );
+  await snap(phone, "02-costume-booth");
+  await host.getByLabel("Administrator PIN").fill(env.pin);
+  await host.getByRole("button", { name: "Open host desk" }).click();
+  await host.getByRole("heading", { name: "Game controls" }).waitFor();
+  await phone.getByLabel("Display name", { exact: true }).fill("Mira");
+  await phone.getByRole("button", { name: "Wizard", exact: true }).click();
+  await phone
+    .getByRole("button", { name: "Join the queue", exact: true })
+    .click();
+  await phone.getByRole("heading", { name: "You’re in the queue!" }).waitFor();
+  operator = await client(env.url);
+  let world, desk;
+  operator.on("world", (s) => (world = s));
+  operator.on("host", (s) => (desk = s));
+  await ask(operator, "login", { pin: env.pin });
+  await host.getByRole("button", { name: "Rehearsal", exact: true }).click();
+  await host.getByRole("button", { name: "Add 40 players" }).click();
+  await until(() => world?.queue.length === 41);
+  await host.getByRole("button", { name: "Settings", exact: true }).click();
+  await host
+    .getByLabel("Barrel durability (0 = automatic)", { exact: true })
+    .fill("1100");
+  await host.getByRole("button", { name: "Save settings" }).click();
+  await display.setViewportSize({ width: 1920, height: 1080 });
+  await wait(5000);
+  await snap(display, "03-costumed-queue");
+  await display.bringToFront();
+  const fps = await display.evaluate(
+    () =>
+      new Promise((res) => {
+        let samples = [];
+        function frame(ts) {
+          samples.push(ts);
+          if (samples.length === 90) res(89000 / (ts - samples[0]));
+          else requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+      }),
+  );
+  await host.getByRole("button", { name: "Game", exact: true }).click();
+  await snap(host, "04-host-desk");
+  await host.getByRole("button", { name: "Start game", exact: true }).click();
+  await phone.getByRole("button", { name: "Start timing" }).click();
+  await wait(240);
+  await snap(phone, "05-timing");
+  await phone.getByRole("button", { name: "STRIKE!", exact: true }).click();
+  await phone.getByRole("heading", { name: "Strike locked!" }).waitFor();
+  await host.getByRole("button", { name: "Pause game" }).click();
+  await phone.getByRole("heading", { name: "Game paused" }).waitFor();
+  await phone.reload();
+  await phone.getByRole("heading", { name: "Game paused" }).waitFor();
+  await phone.getByRole("button", { name: "Edit avatar" }).click();
+  await phone.getByRole("button", { name: "Pirate", exact: true }).click();
+  await phone.getByRole("button", { name: "Save character" }).click();
+  await until(() =>
+    desk.people.some(
+      (p) => p.name === "Mira" && p.prepared && p.avatar.hat === 1,
+    ),
+  );
+  const other = await mobile.newPage();
+  await other.goto(env.url + "/join");
+  await other.getByRole("heading", { name: "Mira", exact: true }).waitFor();
+  await other.close();
+  assert.equal(world.queue.length, 41);
+  await host.getByRole("button", { name: "Resume game", exact: true }).click();
+  await until(() => world.hits >= 1);
+  await snap(display, "06-impact");
+  await display.reload();
+  await display.getByText("Game live", { exact: true }).waitFor();
+  await ask(operator, "admin", { action: "rate", value: 12 });
+  await until(() => world.queen, 30000);
+  await until(() => world.phase === "Finished", 42000);
+  await display
+    .getByRole("heading", { name: "The crowns are yours!" })
+    .waitFor();
+  await snap(display, "07-crowns");
+  await snap(phone, "08-results");
+  assert.ok(world.king);
+  await host.getByRole("button", { name: "Network", exact: true }).click();
+  await snap(host, "09-network");
+  const stats = {
+    mobileEngine: useWebKit ? "WebKit" : "Chromium",
+    qrDecodedFromScreen: true,
+    peakPlayers: 41,
+    strikes: world.hits,
+    sharedDisplayFps: Math.round(fps * 10) / 10,
+    externalRequests: external,
+    pageErrors: errors,
+    consoleErrors,
+  };
+  for (const [width, height] of [
+    [1920, 1080],
+    [2560, 1440],
+    [3840, 2160],
+  ]) {
+    await display.setViewportSize({ width, height });
+    await wait(160);
+    assert.equal(
+      await display.evaluate(() => document.documentElement.scrollHeight),
+      height,
+    );
+    assert.ok(
+      await display
+        .locator(".world > canvas[aria-label]")
+        .evaluate((e, w) => e.width >= w * 0.88, width),
+    );
+  }
+  await ask(operator, "admin", { action: "reset", keep: true, confirm: true });
+  await phone.getByRole("heading", { name: "You’re in the queue!" }).waitFor();
+  await until(() => world.phase === "Lobby");
+  assert.equal(world.queue.length, 41);
+  await ask(operator, "admin", { action: "reset", keep: false, confirm: true });
+  await phone
+    .getByRole("heading", { name: "Create your character." })
+    .waitFor();
+  await phone.getByLabel("Display name", { exact: true }).fill("New arrival");
+  await phone
+    .getByRole("button", { name: "Join the queue", exact: true })
+    .click();
+  await phone.getByRole("heading", { name: "You’re in the queue!" }).waitFor();
+  assert.deepEqual(errors, []);
+  assert.deepEqual(external, []);
+  assert.deepEqual(consoleErrors, []);
+  writeFileSync(dir + "/browser-summary.json", JSON.stringify(stats, null, 2));
+  console.log(JSON.stringify(stats, null, 2));
+} finally {
+  operator?.disconnect();
+  if (controllerBrowser && controllerBrowser !== browser)
+    await controllerBrowser.close();
+  await browser?.close();
+  await env.close();
+}

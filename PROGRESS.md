@@ -1,0 +1,18 @@
+# Fastelavn progress
+
+## Milestones and completed functionality
+- Read SPEC.md in full and built the Node.js, Socket.IO, React and SQLite application.
+- Implemented continuous authoritative queue, session recovery, timing challenges, persistent strike resolution, barrel destruction, both crowns, administration, simulations, avatar customization, local audio and the animated shared display.
+- Renamed the application Fastelavn and documented installation, event operation, recovery and backups in README.md.
+- Created an original illustrated village background with the built-in image generator at public/art/grounds.png. Prompt requested a wide, hand-painted Danish village festival with an empty central play area, bunting, houses, grass and paths, with no characters, barrel or text.
+
+## Verification results
+- 15 automated game-rule tests passed, including SQLite restart recovery and first-pass protection.
+- Socket.IO rehearsals connected 40 participants, expanded to 60, restarted after a forced termination with a locked strike, and completed both crowns.
+- Browser rehearsals covered the host, display and mobile controller in Chromium and WebKit. A 41-character display measured 60 FPS locally, and the rendered QR code decoded successfully. External requests were blocked during the browser rehearsal.
+- Tested the development server, HTTPS serving and a verified SQLite backup.
+- Simulated 30-player games averaged 9.3 minutes and 40-player games averaged 10.5 minutes in the pacing sample.
+
+## Outstanding requirements and known issues
+- A physical phone, event Wi-Fi, projector visibility and venue audio need an on-site rehearsal. The event-day checklist is in README.md.
+- Final repeat passed with 60 connected participants and a 41-player browser rehearsal.
