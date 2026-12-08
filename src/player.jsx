@@ -103,6 +103,7 @@ function Builder({ me, done, fail, online }) {
           <label className="field">
             Display name
             <input
+              className="display-name-input"
               value={name}
               onChange={(e) => N(e.target.value)}
               maxLength={22}

@@ -313,17 +313,49 @@ const path = [
   [64, 513],
 ];
 function label(c, text, x, y, active, small) {
-  c.font = "700 " + (small ? 12 : 15) + 'px "DM Sans", sans-serif';
-  const v =
-    text.length > (small ? 9 : 16) ? text.slice(0, small ? 8 : 15) + "…" : text;
-  const w = c.measureText(v).width + 14;
+  const size = small ? 10 : 14,
+    maxWidth = small ? 94 : 150,
+    lineHeight = size + 2,
+    lines = [];
+  c.font = "700 " + size + 'px "DM Sans", sans-serif';
+  for (const word of text.trim().split(/\s+/)) {
+    let fragments = [word];
+    if (c.measureText(word).width > maxWidth) {
+      fragments = [];
+      let fragment = "";
+      for (const char of Array.from(word)) {
+        if (fragment && c.measureText(fragment + char).width > maxWidth) {
+          fragments.push(fragment);
+          fragment = char;
+        } else fragment += char;
+      }
+      if (fragment) fragments.push(fragment);
+    }
+    for (const fragment of fragments) {
+      const current = lines.at(-1),
+        combined = current ? current + " " + fragment : fragment;
+      if (current && c.measureText(combined).width > maxWidth)
+        lines.push(fragment);
+      else if (current) lines[lines.length - 1] = combined;
+      else lines.push(fragment);
+    }
+  }
+  const width =
+      Math.min(
+        maxWidth,
+        Math.max(...lines.map((line) => c.measureText(line).width)),
+      ) + 12,
+    height = lines.length * lineHeight + 4,
+    top = y - (height + 8) / 2;
   c.fillStyle = active ? "#ffcd68" : "#233531e8";
   c.beginPath();
-  c.roundRect(x - w / 2, y - 14, w, 19, 6);
+  c.roundRect(x - width / 2, top, width, height, 5);
   c.fill();
   c.fillStyle = active ? "#342f28" : "#fff8df";
   c.textAlign = "center";
-  c.fillText(v, x, y + 0.5);
+  lines.forEach((line, i) =>
+    c.fillText(line, x, top + size + 2 + i * lineHeight),
+  );
 }
 export function startScene(canvas, world, sound) {
   const c = canvas.getContext("2d"),

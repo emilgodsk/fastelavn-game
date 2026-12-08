@@ -87,3 +87,8 @@
 - Added a Cat Queen corner badge that stays visible alongside Cat King after the announcement and display refresh. Both winner badges clear when a new game begins.
 - The display canvas redraws immediately when its tab becomes visible again, so it catches up after browser background throttling. Server-side gameplay continues independently of display focus in SQLite mode.
 - Browser rehearsal verifies the Queen badge across reload and reset. The 41-player browser rehearsal passed at 60 FPS with no page or console errors. All 18 automated tests and the 60-player browser-host recovery rehearsal passed; rehearsal setup now uses the fixed PIN `1234`.
+
+## Full player names and phone input zoom
+- Removed name truncation from the shared-screen queue. Long names wrap onto additional lines with smaller sizing in dense queues, while the current player's full name is also shown in the live status.
+- Set the phone display-name input to 16 px on mobile so iOS Safari does not zoom the page when the field is tapped. Pinch zoom remains available.
+- Browser rehearsal uses the long name “Mira Fastelavn,” checks the mobile input's computed size, and passed at 41 players and 60 FPS with no page or console errors.

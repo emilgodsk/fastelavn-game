@@ -654,6 +654,11 @@ select {
 input::placeholder {
   color: #7a8179;
 }
+@media (max-width: 650px) {
+  .display-name-input {
+    font-size: 16px;
+  }
+}
 .choice-caption {
   display: flex;
   justify-content: space-between;

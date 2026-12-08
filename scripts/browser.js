@@ -88,7 +88,15 @@ try {
   await host.getByLabel("Administrator PIN").fill(env.pin);
   await host.getByRole("button", { name: "Open host desk" }).click();
   await host.getByRole("heading", { name: "Game controls" }).waitFor();
-  await phone.getByLabel("Display name", { exact: true }).fill("Mira");
+  await phone
+    .getByLabel("Display name", { exact: true })
+    .fill("Mira Fastelavn");
+  assert.equal(
+    await phone
+      .getByLabel("Display name", { exact: true })
+      .evaluate((e) => getComputedStyle(e).fontSize),
+    "16px",
+  );
   await phone
     .getByRole("button", { name: "Outfit Viking", exact: true })
     .click();
@@ -170,12 +178,14 @@ try {
   await phone.getByRole("button", { name: "Save character" }).click();
   await until(() =>
     desk.people.some(
-      (p) => p.name === "Mira" && p.prepared && p.avatar.hat === 1,
+      (p) => p.name === "Mira Fastelavn" && p.prepared && p.avatar.hat === 1,
     ),
   );
   const other = await mobile.newPage();
   await other.goto(env.url + "/join");
-  await other.getByRole("heading", { name: "Mira", exact: true }).waitFor();
+  await other
+    .getByRole("heading", { name: "Mira Fastelavn", exact: true })
+    .waitFor();
   await other.close();
   assert.equal(world.queue.length, 41);
   await host.getByRole("button", { name: "Resume game", exact: true }).click();
