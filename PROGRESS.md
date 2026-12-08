@@ -100,3 +100,7 @@
 ## Random initial costumes
 - New players now receive a randomized avatar when the costume booth opens. Existing players still load their saved avatar when editing; Reset and Randomize retain their existing behavior.
 - Browser rehearsal seeds its random source and verifies the initially selected option for every customization category. The costume booth screenshot was inspected, and the complete 41-player browser rehearsal passed at 60 FPS with no page or console errors.
+
+## Display-only audio controls
+- Restricted the audio toggle to the shared display. Player phones and the host desk no longer show the audio control.
+- Browser rehearsal confirms the player controller has no Enable audio button and the shared display retains its audio control; build and full 41-player rehearsal passed without browser errors.

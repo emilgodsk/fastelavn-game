@@ -65,6 +65,10 @@ try {
     phone.goto(env.url + "/join"),
   ]);
   await display.getByText("Connected", { exact: true }).waitFor();
+  assert.equal(
+    await phone.getByRole("button", { name: "Enable audio" }).count(),
+    0,
+  );
   await display.getByText("Fastelavn", { exact: true }).waitFor();
   assert.match(await display.title(), /^Fastelavn/);
   await display.getByRole("button", { name: "Enable audio" }).click();

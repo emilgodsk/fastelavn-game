@@ -75,7 +75,7 @@ export function Header({ mode, online }) {
             {online ? "Connected" : "Connecting…"}
           </span>
           <i className="sep" />
-          {mode !== "Host desk" && (
+          {mode === "Shared display" && (
             <button
               className={"icon " + (audio ? "selected" : "")}
               title={audio ? "Mute audio" : "Enable audio"}
