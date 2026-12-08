@@ -51,7 +51,7 @@ Use local HTTP only on a trusted event network. To serve HTTPS, provide a certif
 - **Settings** separates immediate control changes from next-game rules. Defaults include 60 places, a ten-minute target, three-second strikes, five preparation positions, three seconds to submit a hit once at the barrel, and a 60-second reconnection grace period. Increasing the queue during play preserves the existing barrel.
 - A locked strike is used when its player reaches the front. Players can lock in a hit ahead of their turn. Once they reach the barrel, the phone counts down the remaining time to strike. A missed attempt becomes a weak automatic hit. A disconnected phone retains its place during the grace period. Returning after that period puts its character at the back with its saved statistics. Reopen the same URL in the same browser to recover the session.
 - **Edit avatar** on the phone saves a new look without changing the turn or locked strike. **Your strike record** shows power, contribution, hit count and titles.
-- **Reset barrel & keep players** opens a fresh lobby with the same people and costumes. **New game & shuffle** also mixes the line. **Clear all players** starts an empty event. Each reset requires confirmation. These operations are available on the host desk.
+- **Reset barrel & keep players** opens a fresh lobby with the same people and costumes. **New game & shuffle** also mixes the line. **Clear all players** starts an empty event while retaining settings. **Reset everything** clears all players and game progress and restores settings to defaults; it keeps the current join address so the same QR code remains usable. Each reset requires confirmation. These operations are available on the host desk.
 
 ### Rehearse with 40 characters
 

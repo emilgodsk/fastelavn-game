@@ -23,6 +23,10 @@ export function admin(g, a) {
       return g.end();
     case "reset":
       must(a.confirm === true, "Confirm the new lobby.");
+      if (a.resetSettings === true) {
+        must(a.keep === false, "Resetting settings must clear all players.");
+        return g.reset(false, false, true);
+      }
       return g.reset(a.keep !== false, a.shuffle === true);
     case "remove":
       must(a.confirm === true, "Confirm removal.");

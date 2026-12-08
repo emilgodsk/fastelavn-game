@@ -483,8 +483,8 @@ export function Admin({ world: w, host: h, online, error, setError }) {
                   </div>
                   <h3>New lobby</h3>
                   <p>
-                    Reset the barrel, crowns, and scores. Players can keep their
-                    costumes and stay connected.
+                    Start a clean lobby. Keep players, clear the roster, or
+                    restore all settings too. The join address stays the same.
                   </p>
                   <div className="buttons">
                     <button
@@ -522,6 +522,18 @@ export function Admin({ world: w, host: h, online, error, setError }) {
                       }
                     >
                       Clear all players
+                    </button>
+                    <button
+                      className="btn danger"
+                      onClick={() =>
+                        confirmRun(
+                          "reset",
+                          { keep: false, resetSettings: true },
+                          "Reset the entire game? This removes every player, clears all game progress, and restores every setting to its default. Everyone will need to join again. Your current join address will be kept.",
+                        )
+                      }
+                    >
+                      Reset everything
                     </button>
                   </div>
                   <a className="textlink" href="/display" target="_blank">

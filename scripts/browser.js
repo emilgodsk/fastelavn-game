@@ -335,6 +335,23 @@ try {
   await phone.getByRole("heading", { name: "You’re in the queue!" }).waitFor();
   await until(() => world.queue.length === 1);
   assert.equal(world.people[world.queue[0]].name, playerName);
+  await host.getByRole("button", { name: "Game", exact: true }).click();
+  await host
+    .getByLabel("Festival theme", { exact: true })
+    .selectOption("open-finance");
+  await display.locator('html[data-theme="open-finance"]').waitFor();
+  await snap(host, "10-host-full-reset");
+  host.once("dialog", (dialog) => dialog.accept());
+  await host.getByRole("button", { name: "Reset everything", exact: true }).click();
+  await phone.getByRole("heading", { name: "Create your character." }).waitFor();
+  await until(() => world.queue.length === 0);
+  await host
+    .getByLabel("Festival theme", { exact: true })
+    .waitFor({ state: "visible" });
+  assert.equal(
+    await host.getByLabel("Festival theme", { exact: true }).inputValue(),
+    "default",
+  );
   assert.deepEqual(errors, []);
   assert.deepEqual(external, []);
   assert.deepEqual(consoleErrors, []);

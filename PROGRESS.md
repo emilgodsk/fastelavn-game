@@ -140,3 +140,10 @@
 - After a hit resolves, the newly called player now walks to the barrel immediately while the previous player heads back to the queue. They are staged at the barrel before their turn timer begins.
 - The new player is enlarged and highlighted while waiting at the barrel so the handoff is clear.
 - Verification: production build and all 20 automated tests passed. The 41-player browser rehearsal passed at 60 FPS with no page or console errors. Inspected the shared-display impact screenshot.
+
+## Full reset from the host desk
+
+- Added a confirmed **Reset everything** action in the Game tab. It starts an empty lobby, removes all participants and game results, and restores settings to defaults while keeping the current join address usable.
+- Kept **Clear all players** behavior unchanged, so hosts can choose to retain current settings.
+- Updated the host screen copy to explain the reset choices and that the join address is preserved.
+- Verification: production build and all 21 automated tests passed. The 41-player browser rehearsal exercised the new button, verified the roster cleared and theme returned to `default`, and passed at 60 FPS with no browser errors. Inspected the host Game tab screenshot.

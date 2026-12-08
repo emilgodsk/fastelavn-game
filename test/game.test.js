@@ -4,7 +4,13 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join as path } from "node:path";
 import { Game } from "../server/engine.js";
-import { defaultAvatar, randomAvatar, indicator } from "../shared/game.js";
+import { admin } from "../shared/admin.js";
+import {
+  defaultAvatar,
+  randomAvatar,
+  indicator,
+  defaults,
+} from "../shared/game.js";
 
 const zero = 1700000000000;
 function game(t) {
@@ -215,6 +221,47 @@ test("Manual end, retained reset, shuffled lobby and clean reset", (t) => {
   g.reset(false);
   assert.equal(g.s.queue.length, 0);
   assert.throws(() => g.connect(a.token));
+});
+test("Full reset clears all players and restores default settings", (t) => {
+  const g = game(t),
+    a = join(g),
+    b = join(g);
+  g.settings({ theme: "open-finance-mastercard", grace: 6, capacity: 80 });
+  g.s.joinUrl = "https://event.example/join";
+  g.start(zero);
+  hit(g);
+  assert.throws(
+    () => admin(g, { action: "reset", keep: false, resetSettings: true }),
+    /Confirm the new lobby/,
+  );
+  assert.throws(
+    () =>
+      admin(g, {
+        action: "reset",
+        confirm: true,
+        keep: true,
+        resetSettings: true,
+      }),
+    /must clear all players/,
+  );
+  admin(g, {
+    action: "reset",
+    confirm: true,
+    keep: false,
+    resetSettings: true,
+  });
+  assert.equal(g.s.phase, "Lobby");
+  assert.deepEqual(g.s.queue, []);
+  assert.deepEqual(g.s.people, {});
+  assert.deepEqual(g.s.settings, defaults);
+  assert.deepEqual(g.s.rules, defaults);
+  assert.equal(g.s.hits, 0);
+  assert.equal(g.s.damage, 0);
+  assert.equal(g.s.king, null);
+  assert.equal(g.s.queen, null);
+  assert.equal(g.s.joinUrl, "https://event.example/join");
+  assert.throws(() => g.connect(a.token));
+  assert.throws(() => g.connect(b.token));
 });
 test("SQLite restart restores queue, costumes, locked turns and committed crowns", (t) => {
   const dir = mkdtempSync(path(tmpdir(), "barrel-test-"));

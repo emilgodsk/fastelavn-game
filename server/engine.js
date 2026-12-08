@@ -330,10 +330,10 @@ export class Game {
       p.locked = null;
     }
   }
-  reset(keep = true, shuffle = false) {
+  reset(keep = true, shuffle = false, resetSettings = false) {
     const old = this.s,
       next = empty();
-    next.settings = { ...old.settings };
+    if (!resetSettings) next.settings = { ...old.settings };
     next.joinUrl = old.joinUrl;
     next.manualAddress = old.manualAddress;
     next.beforeTunnel = old.beforeTunnel;
