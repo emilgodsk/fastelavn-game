@@ -111,26 +111,26 @@ test("An edit retains position, turn, locked strike and statistics", (t) => {
   hit(g);
   assert.equal(g.mine(p.id).stats.count, 1);
 });
-test("An unprepared player gets six seconds at the barrel before an automatic hit", (t) => {
+test("An unprepared player gets three seconds at the barrel before an automatic hit", (t) => {
   const g = game(t);
   const a = join(g);
   g.start(zero);
   const atBarrel = g.s.next;
-  assert.equal(g.contactEstimate(), atBarrel + 6000);
+  assert.equal(g.contactEstimate(), atBarrel + 3000);
   g.tick(atBarrel - 1);
   assert.equal(g.s.actor, null);
   g.tick(atBarrel);
   const { c, turn } = g.mine(a.id);
   g.begin(a.id, c.id, turn, atBarrel);
   assert.equal(g.s.actor.id, a.id);
-  assert.equal(g.s.actor.contact, atBarrel + 6000);
-  g.tick(atBarrel + 5999);
+  assert.equal(g.s.actor.contact, atBarrel + 3000);
+  g.tick(atBarrel + 2999);
   assert.equal(g.s.hits, 0);
   assert.throws(
-    () => g.submit(a.id, c.id, turn, 6000, atBarrel + 6000),
+    () => g.submit(a.id, c.id, turn, 3000, atBarrel + 3000),
     /window has closed/,
   );
-  g.tick(atBarrel + 6000);
+  g.tick(atBarrel + 3000);
   assert.equal(g.s.event.auto, true);
   assert.equal(g.s.event.power, 10);
 });

@@ -114,7 +114,7 @@
 ## Game tab theme control and strike window
 
 - Moved Festival theme to the Game tab beside End game. Selecting a theme applies it immediately.
-- The active turn starts as soon as the player is called to the barrel. An unprepared player gets six seconds by default to submit a hit, with a phone countdown visible before opening the timing meter. Prepared strikes retain the short animation, and missed turns fall back to a weak hit at the deadline.
+- The active turn starts as soon as the player is called to the barrel. An unprepared player gets three seconds by default to submit a hit, with a phone countdown visible before opening the timing meter. Prepared strikes retain the short animation, and missed turns fall back to a weak hit at the deadline.
 - The build, 20 automated tests, 41-player browser rehearsal, and 60-player browser-host rehearsal passed. Inspected the phone screenshot with the active countdown and instructions.
 
 ## Open Finance Mastercard theme
@@ -128,3 +128,8 @@
 
 - The player browser remembers the last confirmed display name. After the host clears all players, the costume booth prefills that name and retains it on refresh so the player can rejoin quickly.
 - The build and 41-player browser rehearsal passed. The rehearsal confirmed the queue empties, the player's name survives refresh, and the player can rejoin with the prefilled name.
+
+
+## Shorter default strike window
+
+- Reduced the default time for an unprepared player to strike at the barrel from six seconds to three seconds. The phone countdown and instructions read the configured duration.

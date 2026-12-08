@@ -270,7 +270,7 @@ export const defaults = {
   minutes: 10,
   seconds: 3,
   window: 5,
-  grace: 6,
+  grace: 3,
   min: 10,
   automatic: 10,
   speed: 1,

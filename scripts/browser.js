@@ -196,7 +196,7 @@ try {
   );
   await snap(host, "04-host-desk");
   await host.getByRole("button", { name: "Start game", exact: true }).click();
-  await phone.getByText(/within 6 seconds of reaching the barrel/).waitFor();
+  await phone.getByText(/within 3 seconds of reaching the barrel/).waitFor();
   await until(() => world?.actor?.id === world?.queue?.[0], 10000);
   const turnTimer = phone.getByRole("timer", {
     name: "Your turn countdown",
@@ -205,7 +205,7 @@ try {
   const firstCountdown = Number(
     await turnTimer.getAttribute("data-remaining-ms"),
   );
-  assert.ok(firstCountdown > 5000 && firstCountdown <= 6000);
+  assert.ok(firstCountdown > 2000 && firstCountdown <= 3000);
   await phone.getByRole("button", { name: "Start timing" }).click();
   await wait(150);
   const secondCountdown = Number(
