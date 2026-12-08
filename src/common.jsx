@@ -4,13 +4,9 @@ import {
   VolumeX,
   Maximize,
   Minimize,
-  Radio,
-  Flag,
   Users,
   Ticket,
   Crown,
-  MapPin,
-  Joystick,
   ArrowUpRight,
 } from "lucide-react";
 import { drawAvatar, sprite } from "./avatar.js";
@@ -189,92 +185,6 @@ export function Podium({ w }) {
     </div>
   );
 }
-function GuideArt({ type }) {
-  return (
-    <svg viewBox="0 0 64 60" aria-hidden="true" className={"guide-art " + type}>
-      <g
-        stroke="#293b38"
-        strokeWidth="2.3"
-        strokeLinejoin="round"
-        strokeLinecap="round"
-      >
-        {type === "phone" ? (
-          <g transform="rotate(-12 32 30)">
-            <rect x="17" y="5" width="30" height="48" rx="5" fill="#6baaa0" />
-            <rect x="20" y="7" width="24" height="39" rx="2" fill="#f3ebce" />
-            <path
-              d="M25 14h6v6h-6zM34 14h6v6h-6zM25 25h6v6h-6z"
-              fill="#344b44"
-            />
-            <path d="M35 25h4v4h-3v4M29 36h5M30 49h4" />
-            <path d="M9 12l-4-3M51 34l5 2" stroke="#dd9c3d" />
-          </g>
-        ) : type === "bat" ? (
-          <g transform="rotate(35 32 30)">
-            <path
-              d="M25 11Q25 5 31 5Q39 5 39 12L35 36L35 49Q38 50 36 53H27Q25 50 29 49L29 37Z"
-              fill="#dca35e"
-            />
-            <path d="M29 36h6M29 40h6M29 44h6M30 11l1 14" stroke="#916039" />
-            <path
-              d="M14 20q-6 7-5 15M47 22q3 6 1 11"
-              fill="none"
-              stroke="#7ea49c"
-            />
-          </g>
-        ) : (
-          <>
-            <path
-              d="M7 17l13 9 11-18 12 17 13-11-6 33Q31 52 13 46z"
-              fill="#edb642"
-            />
-            <path d="M13 40q20 6 38 0v7q-20 6-37 0z" fill="#e69a3c" />
-            <path d="M29 28l4-6 4 6-4 6z" fill="#67afa3" />
-            <circle cx="7" cy="16" r="3" fill="#ed8a79" />
-            <circle cx="31" cy="8" r="3" fill="#ed8a79" />
-            <circle cx="56" cy="14" r="3" fill="#ed8a79" />
-          </>
-        )}
-      </g>
-    </svg>
-  );
-}
-export function Guide() {
-  return (
-    <section className="guide">
-      <div className="guide-head">
-        <span className="eyebrow">
-          <Joystick size={16} /> GAME GUIDE
-        </span>
-        <h2>How to play</h2>
-      </div>
-      {[
-        [
-          "phone",
-          "01",
-          "Join the queue",
-          "Scan the code and create your character.",
-        ],
-        ["bat", "02", "Time your swing", "Stop the marker in the green zone."],
-        [
-          "crown",
-          "03",
-          "Claim the crown",
-          "Drop the bottom for Queen. Last board for King.",
-        ],
-      ].map(([type, n, title, desc]) => (
-        <div className="guide-step" key={n}>
-          <GuideArt type={type} />
-          <div>
-            <span className="step-num">STEP {n}</span>
-            <h3>{title}</h3>
-            <p>{desc}</p>
-          </div>
-        </div>
-      ))}
-    </section>
-  );
-}
 export function Display({ world: w, online }) {
   const canvas = useRef(null),
     world = useRef(w),
@@ -298,43 +208,18 @@ export function Display({ world: w, online }) {
     <div className="display-page">
       <Header mode="Shared display" online={online} />
       <main className="grounds">
-        <div className="mast">
-          <div>
-            <div className="eyebrow">
-              <Flag size={14} fill="currentColor" /> FASTELAVN FESTIVAL
-            </div>
-            <h1>
-              Festival grounds<span className="title-dot">.</span>
-            </h1>
-          </div>
-          <div className="mast-info">
-            <Tag tone="mint">
-              <i className="led" />
-              {phase === "Lobby"
-                ? "Lobby open"
-                : phase === "Running"
-                  ? "Game live"
-                  : phase === "Paused"
-                    ? "Game paused"
-                    : "Festival finished"}
-            </Tag>
-            <span className="player-count">
-              <Users size={17} />
-              <b>{n}</b> {n === 1 ? "player" : "players"}
-            </span>
-          </div>
-        </div>
         <section className="arena">
           <div className="world">
             <canvas
               ref={canvas}
               aria-label="Animated Fastelavn festival grounds with a hanging barrel, costumed characters and queue"
             />
-            <div className="location">
-              <span className="marker">
-                <MapPin size={14} />
-              </span>{" "}
-              Fastelavn Square
+            <div className="display-status" role="status">
+              <i className={online ? "led" : "led down"} />
+              <span>{!online ? "Connecting…" : phase === "Lobby" ? "Lobby open" : phase === "Running" ? "Game live" : phase === "Paused" ? "Game paused" : "Festival finished"}</span>
+              <span className="display-status-divider" />
+              <Users size={15} /> <b>{n}</b> {n === 1 ? "player" : "players"}
+              {phase === "Running" && actor && <span className="display-current"> · {actor.name} is up</span>}
             </div>
             <Qr world={w} small={qrSmall} />
             {phase === "Paused" && (
@@ -354,31 +239,7 @@ export function Display({ world: w, online }) {
                 </div>
               )}
           </div>
-          <div className="ticker">
-            <span className="ticker-label">
-              <Radio size={17} /> FESTIVAL FEED
-            </span>
-            <span className="ticker-text">
-              {!online
-                ? "Connecting to the host…"
-                : phase === "Lobby"
-                  ? n
-                    ? "The queue is forming. Waiting for the host to start."
-                    : "The gates are open. Scan to join the queue!"
-                  : phase === "Paused"
-                    ? "The festival is paused. Your place is saved."
-                    : phase === "Finished"
-                      ? "The festival has finished."
-                      : actor
-                        ? actor.name + " is up at the barrel."
-                        : "Waiting for the next festival player."}
-            </span>
-            <span className="ticker-end">
-              <i /> {phase === "Lobby" ? "ON STANDBY" : phase.toUpperCase()}
-            </span>
-          </div>
         </section>
-        <Guide />
       </main>
     </div>
   );

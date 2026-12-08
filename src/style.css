@@ -1523,3 +1523,74 @@ summary {
     margin: 0;
   }
 }
+
+/* The shared screen gives the game world the available display area. */
+.display-page {
+  height: 100svh;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  background: #203333;
+}
+.display-page .top-inner {
+  height: 44px;
+  padding-inline: clamp(12px, 1.5vw, 32px);
+}
+.display-page .brand {
+  font-size: 25px;
+}
+.display-page .brand img {
+  width: 29px;
+  height: 29px;
+}
+.display-page .grounds {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+}
+.display-page .arena {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.display-page .world {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-height: none;
+}
+.display-status {
+  position: absolute;
+  top: 16px;
+  left: 18px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 11px;
+  border: 1px solid #f2e8c270;
+  border-radius: 7px;
+  background: #253e3bf0;
+  color: #fff4db;
+  font-size: 13px;
+  font-weight: 700;
+}
+.display-status-divider {
+  height: 16px;
+  width: 1px;
+  background: #a4b1a3;
+  margin-inline: 3px;
+}
+@media (max-width: 650px) {
+  .display-page .top-inner { height: 40px; }
+  .display-page .brand { font-size: 22px; }
+  .display-page .brand img { width: 26px; height: 26px; }
+  .display-status { top: 8px; left: 8px; font-size: 10px; padding: 6px; }
+  .display-current { display: none; }
+}

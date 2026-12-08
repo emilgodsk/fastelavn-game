@@ -20,3 +20,7 @@
 ## Wide-screen display
 - Preserved the playground canvas aspect ratio and centered it within the display, with dark margins where the screen has extra space.
 - Verified the complete browser rehearsal and canvas proportions through 2560 × 1080 and 3840 × 2160. The 41-player display measured 60 FPS locally.
+
+## Display focus
+- Removed the large title, game guide and footer from the shared display. A compact status remains over the playground and the toolbar retains audio and fullscreen controls.
+- Inspected the larger playground at 1920 × 1080 and 2560 × 1080. The complete 41-player browser rehearsal passed at 60 FPS locally.
