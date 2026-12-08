@@ -769,6 +769,38 @@ input::placeholder {
   font-size: 14px;
   line-height: 1.5;
 }
+.turn-countdown {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: fit-content;
+  margin: 14px auto -8px;
+  padding: 7px 14px;
+  border: 2px solid #6f7b38;
+  border-radius: 999px;
+  color: #34432d;
+  background: #e6edbb;
+  font-variant-numeric: tabular-nums;
+}
+.turn-countdown span {
+  font-size: 13px;
+  font-weight: 800;
+}
+.turn-countdown strong {
+  font: 800 24px/1 var(--display);
+}
+.turn-countdown.urgent {
+  color: #732f25;
+  border-color: #b84d38;
+  background: #ffe0ad;
+  animation: countdown-pulse 380ms ease-in-out infinite alternate;
+}
+@keyframes countdown-pulse {
+  to {
+    transform: scale(1.035);
+  }
+}
 .meter {
   position: relative;
   border: 2px solid #3d4d40;

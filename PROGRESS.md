@@ -92,3 +92,7 @@
 - Removed name truncation from the shared-screen queue. Long names wrap onto additional lines with smaller sizing in dense queues, while the current player's full name is also shown in the live status.
 - Set the phone display-name input to 16 px on mobile so iOS Safari does not zoom the page when the field is tapped. Pinch zoom remains available.
 - Browser rehearsal uses the long name “Mira Fastelavn,” checks the mobile input's computed size, and passed at 41 players and 60 FPS with no page or console errors.
+
+## Active turn strike countdown
+- Added a prominent, tenth-second countdown to the player's phone while their turn is active. It uses the authoritative turn contact deadline, changes to an urgent style near zero, and appears above the timing bar and strike button.
+- Browser rehearsal waits for the real player's turn, verifies the countdown decreases, then submits the strike. Build and the 41-player browser rehearsal passed with no browser errors.

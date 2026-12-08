@@ -152,7 +152,19 @@ try {
   await snap(host, "04-host-desk");
   await host.getByRole("button", { name: "Start game", exact: true }).click();
   await phone.getByRole("button", { name: "Start timing" }).click();
-  await wait(240);
+  await until(() => world?.actor?.id === world?.queue?.[0], 10000);
+  const turnTimer = phone.getByRole("timer", {
+    name: "Your turn countdown",
+  });
+  await turnTimer.waitFor();
+  const firstCountdown = Number(
+    await turnTimer.getAttribute("data-remaining-ms"),
+  );
+  await wait(100);
+  const secondCountdown = Number(
+    await turnTimer.getAttribute("data-remaining-ms"),
+  );
+  assert.ok(secondCountdown < firstCountdown);
   await snap(phone, "05-timing");
   await phone.getByRole("button", { name: "STRIKE!", exact: true }).click();
   await phone.getByRole("heading", { name: "Strike locked!" }).waitFor();

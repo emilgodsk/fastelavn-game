@@ -180,14 +180,19 @@ function Builder({ me, done, fail, online }) {
     </form>
   );
 }
-function Timing({ c, turn, w, fail, online }) {
+function Timing({ c, turn, w, playerId, fail, online }) {
   const [begun, B] = useState(false),
     [busy, S] = useState(false),
     [frozen, F] = useState(false),
+    [clock, C] = useState(Date.now()),
     marker = useRef(null),
     origin = useRef(0),
     last = useRef(0),
     pending = useRef(null);
+  useEffect(() => {
+    const timer = setInterval(() => C(Date.now()), 100);
+    return () => clearInterval(timer);
+  }, []);
   useEffect(() => {
     const stored = sessionStorage.getItem("fastelavn.attempt");
     if (stored) {
@@ -249,6 +254,10 @@ function Timing({ c, turn, w, fail, online }) {
       S(false);
     }
   }
+  const turnRemaining =
+    w.actor?.id === playerId
+      ? Math.max(0, w.actor.contact - (clock + w.clock))
+      : null;
   return (
     <section className="timing">
       <span className="eyebrow">
@@ -256,6 +265,17 @@ function Timing({ c, turn, w, fail, online }) {
       </span>
       <h2>Get ready!</h2>
       <p>Stop the marker inside the striped green zone.</p>
+      {turnRemaining !== null && (
+        <div
+          className={"turn-countdown" + (turnRemaining < 450 ? " urgent" : "")}
+          role="timer"
+          aria-label="Your turn countdown"
+          data-remaining-ms={Math.ceil(turnRemaining)}
+        >
+          <span>Your turn — strike now</span>
+          <strong>{(turnRemaining / 1000).toFixed(1)}s</strong>
+        </div>
+      )}
       <div
         className="meter"
         style={{
@@ -387,6 +407,7 @@ export function Player({ world: w, me, online, error, setError }) {
                   c={me.c}
                   turn={me.turn}
                   w={w}
+                  playerId={me.id}
                   online={online}
                   fail={setError}
                 />
