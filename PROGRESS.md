@@ -116,3 +116,8 @@
 - Moved Festival theme to the Game tab beside End game. Selecting a theme applies it immediately.
 - The active turn starts as soon as the player is called to the barrel. An unprepared player gets six seconds by default to submit a hit, with a phone countdown visible before opening the timing meter. Prepared strikes retain the short animation, and missed turns fall back to a weak hit at the deadline.
 - The build, 20 automated tests, 41-player browser rehearsal, and 60-player browser-host rehearsal passed. Inspected the phone screenshot with the active countdown and instructions.
+
+## Open Finance Mastercard theme
+
+- Added `open-finance-mastercard` to the Game tab’s Festival theme selector. It uses Mastercard’s red, orange, and gold with charcoal headers, warm player panels, and a matching chart on the festival grounds.
+- The production build and all 20 automated tests passed. The 41-player browser rehearsal passed at 60 FPS and verified live switching and display refresh. Inspected shared display and phone screenshots.

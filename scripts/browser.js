@@ -154,20 +154,19 @@ try {
   await host.getByRole("button", { name: "Game", exact: true }).click();
   const theme = host.getByLabel("Festival theme", { exact: true });
   assert.equal(await theme.inputValue(), "default");
-  await theme.selectOption("open-finance");
-  await Promise.all(
-    [display, phone, host].map((page) =>
-      page
-        .locator('html[data-theme="open-finance"]')
-        .waitFor({ state: "attached" }),
-    ),
-  );
-  await display.reload();
-  await display
-    .locator('html[data-theme="open-finance"]')
-    .waitFor({ state: "attached" });
-  await snap(display, "03-open-finance-display");
-  await snap(phone, "03-open-finance-phone");
+  for (const value of ["open-finance", "open-finance-mastercard"]) {
+    await theme.selectOption(value);
+    const selector = `html[data-theme="${value}"]`;
+    await Promise.all(
+      [display, phone, host].map((page) =>
+        page.locator(selector).waitFor({ state: "attached" }),
+      ),
+    );
+    await display.reload();
+    await display.locator(selector).waitFor({ state: "attached" });
+    await snap(display, `03-${value}-display`);
+    await snap(phone, `03-${value}-phone`);
+  }
   await theme.selectOption("default");
   await display
     .locator('html[data-theme="default"]')

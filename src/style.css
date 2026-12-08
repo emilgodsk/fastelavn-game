@@ -2079,50 +2079,67 @@ summary {
   --paper: #eff5ff;
   --line: #b7c8e5;
   --teal: #185e64;
+  --theme-page: #e8f0fd;
+  --theme-dark: #101c39;
+  --theme-light: #e0fff3;
+  --theme-accent: #9df5d7;
+  --theme-panel: #f3f7ff;
+  --theme-panel-line: #93a8cb;
+  --theme-soft: #e0f5f2;
+  --theme-soft-line: #91bfc3;
 }
-[data-theme="open-finance"] body {
-  background: #e8f0fd !important;
+:root[data-theme="open-finance-mastercard"] {
+  --ink: #261b17;
+  --paper: #fff6ec;
+  --line: #dbc5b4;
+  --teal: #a52c22;
+  --theme-page: #f6ede6;
+  --theme-dark: #211b19;
+  --theme-light: #fff3e7;
+  --theme-accent: #f79e1b;
+  --theme-panel: #fffaf5;
+  --theme-panel-line: #c9a995;
+  --theme-soft: #ffe8d6;
+  --theme-soft-line: #d7ae91;
 }
-[data-theme="open-finance"] .top,
-[data-theme="open-finance"] .display-page,
-[data-theme="open-finance"] .world {
-  background: #101c39;
+:is([data-theme="open-finance"], [data-theme="open-finance-mastercard"]) body {
+  background: var(--theme-page) !important;
 }
-[data-theme="open-finance"] .top {
-  border-color: #83e7c2;
+:is([data-theme="open-finance"], [data-theme="open-finance-mastercard"])
+  :is(.top, .display-page, .world) {
+  background: var(--theme-dark);
 }
-[data-theme="open-finance"] .brand span {
-  color: #a4ffdc;
+:is([data-theme="open-finance"], [data-theme="open-finance-mastercard"]) .top {
+  border-color: var(--theme-accent);
 }
-[data-theme="open-finance"] .booth,
-[data-theme="open-finance"] .player-card,
-[data-theme="open-finance"] .host-login,
-[data-theme="open-finance"] .desk-panel,
-[data-theme="open-finance"] .podium {
-  background: #f3f7ff;
-  border-color: #93a8cb;
+[data-theme="open-finance-mastercard"] .top {
+  border-image: linear-gradient(90deg, #eb001b, #ff5f00, #f79e1b) 1;
+}
+:is([data-theme="open-finance"], [data-theme="open-finance-mastercard"])
+  :is(.brand span, .king-honour > div > span) {
+  color: var(--theme-accent);
+}
+:is([data-theme="open-finance"], [data-theme="open-finance-mastercard"])
+  :is(.booth, .player-card, .host-login, .desk-panel, .podium) {
+  background: var(--theme-panel);
+  border-color: var(--theme-panel-line);
   box-shadow: 0 4px 0 #18274a30;
 }
-[data-theme="open-finance"] .portrait-stage,
-[data-theme="open-finance"] .player-id,
-[data-theme="open-finance"] .timing,
-[data-theme="open-finance"] .controller-status {
-  background: #e0f5f2;
-  border-color: #91bfc3;
+:is([data-theme="open-finance"], [data-theme="open-finance-mastercard"])
+  :is(.portrait-stage, .player-id, .timing, .controller-status) {
+  background: var(--theme-soft);
+  border-color: var(--theme-soft-line);
 }
-[data-theme="open-finance"] .btn.primary,
-[data-theme="open-finance"] .ticket-top {
-  background: #9df5d7;
-  color: #142844;
+:is([data-theme="open-finance"], [data-theme="open-finance-mastercard"])
+  :is(.btn.primary, .ticket-top) {
+  background: var(--theme-accent);
+  color: var(--theme-dark);
 }
-[data-theme="open-finance"] .king-honour,
-[data-theme="open-finance"] .display-status {
-  background: #101c39f0;
-  color: #e0fff3;
-  border-color: #83e7c2;
-}
-[data-theme="open-finance"] .king-honour > div > span {
-  color: #9df5d7;
+:is([data-theme="open-finance"], [data-theme="open-finance-mastercard"])
+  :is(.king-honour, .display-status) {
+  background: var(--theme-dark);
+  color: var(--theme-light);
+  border-color: var(--theme-accent);
 }
 
 .game-theme {

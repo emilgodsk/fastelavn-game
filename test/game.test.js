@@ -382,7 +382,8 @@ test("Festival theme is live, validated and retained on reset", (t) => {
   assert.equal(g.public().theme, "default");
   g.settings({ theme: "open-finance" });
   assert.equal(g.public().theme, "open-finance");
+  g.settings({ theme: "open-finance-mastercard" });
   assert.throws(() => g.settings({ theme: "unknown" }), /festival theme/);
   g.reset(false);
-  assert.equal(g.public().theme, "open-finance");
+  assert.equal(g.public().theme, "open-finance-mastercard");
 });
