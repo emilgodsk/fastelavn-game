@@ -133,3 +133,10 @@
 ## Shorter default strike window
 
 - Reduced the default time for an unprepared player to strike at the barrel from six seconds to three seconds. The phone countdown and instructions read the configured duration.
+
+## Faster strike handoff
+
+- Shortened the visible hit pose from 0.48 seconds to 0.34 seconds, made the barrel recoil settle faster, and tightened the camera shake.
+- After a hit resolves, the newly called player now walks to the barrel immediately while the previous player heads back to the queue. They are staged at the barrel before their turn timer begins.
+- The new player is enlarged and highlighted while waiting at the barrel so the handoff is clear.
+- Verification: production build and all 20 automated tests passed. The 41-player browser rehearsal passed at 60 FPS with no page or console errors. Inspected the shared-display impact screenshot.

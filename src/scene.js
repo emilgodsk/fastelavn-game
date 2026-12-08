@@ -4,7 +4,8 @@ const W = 1400,
   H = 650,
   BX = 747,
   BY = 419,
-  ink = "#41352b";
+  ink = "#41352b",
+  hitPoseSeconds = 0.34;
 const decor = [
   { ...defaultAvatar, hat: 6, outfit: 6, color: 7, trim: 2 },
   { ...defaultAvatar, hat: 1, outfit: 1, color: 0, trim: 10, skin: 5 },
@@ -114,8 +115,8 @@ function barrel(c, s, t, impact) {
   c.translate(BX, BY - 233);
   c.rotate(
     Math.sin(t * 1.4) * 0.014 +
-      Math.sin(impact.age * 15) *
-        Math.exp(-impact.age * 2.7) *
+      Math.sin(impact.age * 18) *
+        Math.exp(-impact.age * 4) *
         impact.power *
         0.0027,
   );
@@ -501,8 +502,8 @@ export function startScene(canvas, world, sound) {
       sound("swing");
     }
     c.save();
-    if (!reduced && s?.shake && age >= 0 && age < 0.45) {
-      const f = (1 - age / 0.45) * impact.power * 0.048;
+    if (!reduced && s?.shake && age >= 0 && age < 0.32) {
+      const f = (1 - age / 0.32) * impact.power * 0.048;
       const dx = Math.sin(ts * 0.064) * f,
         dy = Math.cos(ts * 0.09) * f * 0.5;
       c.translate(dx, dy);
@@ -536,7 +537,10 @@ export function startScene(canvas, world, sound) {
         ellipse(c, x, y, 1.7, 1.2, "#fff6b8a8");
       }
     }
-    if (!s?.actor && !(s?.event && age >= 0 && age < 0.48 / (s.tempo || 1))) {
+    if (
+      !s?.actor &&
+      !(s?.event && age >= 0 && age < hitPoseSeconds / (s.tempo || 1))
+    ) {
       beam(c, BX - 147, BY + 5, BX - 135, BY - 44, 6);
       ellipse(c, BX - 135, BY - 42, 4, 10, "#c38b4e", 0.25);
     }
@@ -671,12 +675,21 @@ export function startScene(canvas, world, sound) {
       }
       const hitting =
         s.actor?.id === id ||
-        (s.event?.id === id && age >= 0 && age < 0.48 / (s.tempo || 1));
-      let target = hitting
+        (s.event?.id === id && age >= 0 && age < hitPoseSeconds / (s.tempo || 1));
+      // The queue rotates as soon as the hit resolves. Advance the new first
+      // player while the previous swinger walks off, so they are already at
+      // the barrel when their countdown begins.
+      const approaching =
+        !s.actor &&
+        s.phase === "Running" &&
+        s.queue[0] === id &&
+        s.event?.id !== id;
+      const atBarrel = hitting || approaching;
+      let target = atBarrel
         ? [BX - 74, BY + 16]
         : pointOnPath(path, i * spacing);
-      if (hitting && s.actor?.id === id) a.route = [];
-      if (a.route.length && !hitting) {
+      if (atBarrel && s.actor?.id === id) a.route = [];
+      if (a.route.length && !atBarrel) {
         target = a.route[0];
         if (Math.hypot(target[0] - a.x, target[1] - a.y) < 18) a.route.shift();
       }
@@ -685,7 +698,7 @@ export function startScene(canvas, world, sound) {
         dist = Math.hypot(dx, dy),
         v = Math.min(
           dist,
-          (hitting ? 350 : 145 + dist * 0.9) * dt * (s.tempo || 1),
+          (atBarrel ? 430 : 145 + dist * 0.9) * dt * (s.tempo || 1),
         );
       if (dist > 0.1) {
         a.x += (dx * v) / dist;
@@ -708,7 +721,7 @@ export function startScene(canvas, world, sound) {
       const batBlend =
         s.actor?.id === id
           ? Math.min(1, swing * 4)
-          : Math.max(0, 1 - (age * (s.tempo || 1)) / 0.48);
+          : Math.max(0, 1 - (age * (s.tempo || 1)) / hitPoseSeconds);
       const cheer =
         !reduced &&
         s.event?.power >= 96 &&
@@ -722,13 +735,13 @@ export function startScene(canvas, world, sound) {
         rack: [BX - 147, BY + 5],
         x: a.x,
         y: a.y - cheer,
-        h: hitting ? 124 : h,
+        h: atBarrel ? 124 : h,
         a: p.avatar,
         walk: Math.min(1, dist / 10),
         phase: a.phase,
         swing,
         name: p.name,
-        active: hitting,
+        active: atBarrel,
         crown: s.queen === id || s.king === id,
       });
     });
