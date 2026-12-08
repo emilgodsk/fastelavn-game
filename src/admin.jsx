@@ -476,7 +476,14 @@ export function Admin({ world: w, host: h, online, error, setError }) {
                         }
                       >
                         {themes.map((theme) => (
-                          <option key={theme}>{theme}</option>
+                          <option key={theme} value={theme}>
+                            {{
+                              classic: "Classic",
+                              "open-finance": "Open Finance",
+                              "open-finance-mastercard":
+                                "Open Finance Mastercard",
+                            }[theme] ?? theme}
+                          </option>
                         ))}
                       </select>
                     </label>

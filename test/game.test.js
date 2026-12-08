@@ -426,11 +426,29 @@ test("Player names allow 32 characters on join and edit", (t) => {
 
 test("Festival theme is live, validated and retained on reset", (t) => {
   const g = game(t);
-  assert.equal(g.public().theme, "default");
+  assert.equal(g.public().theme, "open-finance-mastercard");
+  assert.deepEqual(defaults.theme, "open-finance-mastercard");
+  g.settings({ theme: "classic" });
+  assert.equal(g.public().theme, "classic");
   g.settings({ theme: "open-finance" });
   assert.equal(g.public().theme, "open-finance");
   g.settings({ theme: "open-finance-mastercard" });
   assert.throws(() => g.settings({ theme: "unknown" }), /festival theme/);
   g.reset(false);
   assert.equal(g.public().theme, "open-finance-mastercard");
+});
+
+test("Older saved default theme upgrades to Open Finance Mastercard", (t) => {
+  const dir = mkdtempSync(path(tmpdir(), "fastelavn-theme-migration-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const file = path(dir, "game.sqlite");
+  let g = new Game(file, zero);
+  g.s.settings.theme = "default";
+  g.s.rules.theme = "default";
+  g.save(zero);
+  g.close();
+  g = new Game(file, zero);
+  t.after(() => g.close());
+  assert.equal(g.s.settings.theme, "open-finance-mastercard");
+  assert.equal(g.s.rules.theme, "open-finance-mastercard");
 });

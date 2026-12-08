@@ -12,6 +12,7 @@ import { Display } from "./common.jsx";
 import { Admin } from "./admin.jsx";
 import { Player } from "./player.jsx";
 import { useFestival } from "./net.js";
+import { defaults } from "../shared/game.js";
 import "./style.css";
 const titles = {
   "/admin": "Host desk",
@@ -22,7 +23,7 @@ document.title =
   "Fastelavn · " + (titles[location.pathname] || "Festival grounds");
 function FestivalApp() {
   const props = useFestival();
-  const theme = props.world?.theme ?? "default";
+  const theme = props.world?.theme ?? defaults.theme;
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
   }, [theme]);

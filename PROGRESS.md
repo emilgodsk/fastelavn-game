@@ -146,4 +146,10 @@
 - Added a confirmed **Reset everything** action in the Game tab. It starts an empty lobby, removes all participants and game results, and restores settings to defaults while keeping the current join address usable.
 - Kept **Clear all players** behavior unchanged, so hosts can choose to retain current settings.
 - Updated the host screen copy to explain the reset choices and that the join address is preserved.
-- Verification: production build and all 21 automated tests passed. The 41-player browser rehearsal exercised the new button, verified the roster cleared and theme returned to `default`, and passed at 60 FPS with no browser errors. Inspected the host Game tab screenshot.
+- Verification: production build and all 21 automated tests passed. The 41-player browser rehearsal exercised the new button, verified the roster cleared and theme returned to the default, and passed at 60 FPS with no browser errors. Inspected the host Game tab screenshot.
+
+## Open Finance Mastercard as the default theme
+
+- New installs and full resets now use Open Finance Mastercard by default. Renamed the former default look to **Classic** in the selector.
+- Existing SQLite and browser-host saves migrate their old `default` theme selection to Open Finance Mastercard.
+- Verification: production build and all 22 automated tests passed. The 41-player browser rehearsal verified the default selection, Classic/Open Finance/Mastercard switching and full reset, and passed at 60 FPS with no browser errors. Inspected the Mastercard display screenshot.

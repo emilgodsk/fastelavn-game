@@ -260,12 +260,12 @@ export const validPlayerName = (name) =>
   name.trim().length > 0 &&
   [...name.trim()].length <= maxPlayerNameLength &&
   !/[\x00-\x1f\x7f]/.test(name);
-export const themes = ["default", "open-finance", "open-finance-mastercard"];
+export const themes = ["classic", "open-finance", "open-finance-mastercard"];
 
 export const swingDurationMs = 1100;
 
 export const defaults = {
-  theme: "default",
+  theme: "open-finance-mastercard",
   capacity: 60,
   minutes: 10,
   seconds: 3,

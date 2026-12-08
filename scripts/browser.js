@@ -153,8 +153,8 @@ try {
   await display.setViewportSize({ width: 1920, height: 1080 });
   await host.getByRole("button", { name: "Game", exact: true }).click();
   const theme = host.getByLabel("Festival theme", { exact: true });
-  assert.equal(await theme.inputValue(), "default");
-  for (const value of ["open-finance", "open-finance-mastercard"]) {
+  assert.equal(await theme.inputValue(), "open-finance-mastercard");
+  for (const value of ["classic", "open-finance", "open-finance-mastercard"]) {
     await theme.selectOption(value);
     const selector = `html[data-theme="${value}"]`;
     await Promise.all(
@@ -167,9 +167,9 @@ try {
     await snap(display, `03-${value}-display`);
     await snap(phone, `03-${value}-phone`);
   }
-  await theme.selectOption("default");
+  await theme.selectOption("open-finance-mastercard");
   await display
-    .locator('html[data-theme="default"]')
+    .locator('html[data-theme="open-finance-mastercard"]')
     .waitFor({ state: "attached" });
   await wait(5000);
   await snap(display, "03-costumed-queue");
@@ -350,7 +350,7 @@ try {
     .waitFor({ state: "visible" });
   assert.equal(
     await host.getByLabel("Festival theme", { exact: true }).inputValue(),
-    "default",
+    "open-finance-mastercard",
   );
   assert.deepEqual(errors, []);
   assert.deepEqual(external, []);

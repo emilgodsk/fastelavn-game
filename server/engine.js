@@ -64,6 +64,13 @@ export class Game {
     const row = this.db.prepare("SELECT body FROM game WHERE id=1").get();
     this.s = row ? JSON.parse(row.body) : empty();
     if (row) {
+      this.s.settings = { ...defaults, ...this.s.settings };
+      this.s.rules = { ...defaults, ...this.s.rules };
+      // Older versions called the original palette "default". Keep the
+      // Mastercard theme as today's default while preserving it as Classic.
+      if (this.s.settings.theme === "default")
+        this.s.settings.theme = defaults.theme;
+      if (this.s.rules.theme === "default") this.s.rules.theme = defaults.theme;
       for (const p of Object.values(this.s.people))
         if (!p.bot) {
           p.online = false;

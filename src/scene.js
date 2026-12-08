@@ -1,5 +1,10 @@
 import { drawAvatar } from "./avatar.js";
-import { defaultAvatar, quality, swingDurationMs } from "../shared/game.js";
+import {
+  defaultAvatar,
+  defaults,
+  quality,
+  swingDurationMs,
+} from "../shared/game.js";
 const W = 1400,
   H = 650,
   BX = 747,
@@ -372,7 +377,7 @@ export function startScene(canvas, world, sound) {
   let paintedTheme;
   function backdrop() {
     if (!bg.naturalWidth) return;
-    paintedTheme = world.current?.theme ?? "default";
+    paintedTheme = world.current?.theme ?? defaults.theme;
     sc.setTransform(staticLayer.width / W, 0, 0, staticLayer.height / H, 0, 0);
     sc.drawImage(bg, 0, 0, W, H);
     const palette = financePalettes[paintedTheme];
@@ -428,7 +433,7 @@ export function startScene(canvas, world, sound) {
     last = ts;
     const t = ts / 1000,
       s = world.current;
-    if (paintedTheme !== (s?.theme ?? "default")) backdrop();
+    if (paintedTheme !== (s?.theme ?? defaults.theme)) backdrop();
     const width = canvas.clientWidth,
       height = canvas.clientHeight,
       ratio = Math.min(devicePixelRatio || 1, 2);
