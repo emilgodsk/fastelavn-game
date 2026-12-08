@@ -82,3 +82,8 @@
 ## Fixed admin PIN
 - Hardcoded the administrator PIN to `1234` in both SQLite and browser-host modes. Existing `admin-pin.txt` files and the `ADMIN_PIN` environment variable are ignored. The browser-host form displays the fixed PIN as read-only.
 - Updated the tunnel test to verify `1234` works even when a legacy PIN file and `ADMIN_PIN` override are present. Build, all 18 automated tests, and the 60-player throttled browser-host recovery rehearsal passed.
+
+## Persistent Cat Queen badge and background display recovery
+- Added a Cat Queen corner badge that stays visible alongside Cat King after the announcement and display refresh. Both winner badges clear when a new game begins.
+- The display canvas redraws immediately when its tab becomes visible again, so it catches up after browser background throttling. Server-side gameplay continues independently of display focus in SQLite mode.
+- Browser rehearsal verifies the Queen badge across reload and reset. The 41-player browser rehearsal passed at 60 FPS with no page or console errors. All 18 automated tests and the 60-player browser-host recovery rehearsal passed; rehearsal setup now uses the fixed PIN `1234`.

@@ -4,7 +4,6 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createServer } from "node:net";
 import { once } from "node:events";
-import { randomBytes } from "node:crypto";
 import { io } from "socket.io-client";
 
 export const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -42,7 +41,7 @@ export async function rehearsal() {
   await new Promise((r) => listener.close(r));
   const url = "http://127.0.0.1:" + port,
     dir = mkdtempSync(join(tmpdir(), "barrel-rehearsal-")),
-    pin = randomBytes(8).toString("hex");
+    pin = "1234";
   let proc = null;
   async function start() {
     proc = spawn(process.execPath, ["server/main.js"], {

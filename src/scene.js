@@ -744,9 +744,17 @@ export function startScene(canvas, world, sound) {
     c.restore();
     raf = requestAnimationFrame(loop);
   }
+  function resumeDisplay() {
+    if (document.hidden) return;
+    cancelAnimationFrame(raf);
+    last = performance.now();
+    loop(last);
+  }
+  document.addEventListener("visibilitychange", resumeDisplay);
   raf = requestAnimationFrame(loop);
   return () => {
     cancelAnimationFrame(raf);
+    document.removeEventListener("visibilitychange", resumeDisplay);
     bg.onload = null;
     staticLayer.remove();
   };

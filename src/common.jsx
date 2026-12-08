@@ -119,10 +119,21 @@ export function Qr({ world, small = false }) {
   const [qr, setQr] = useState("");
   useEffect(() => {
     let cancelled = false;
-    if (world?.joinUrl) import("qrcode").then(({ default: QRCode }) =>
-      QRCode.toDataURL(world.joinUrl, { width: 360, margin: 4, errorCorrectionLevel: "M" })
-    ).then(url => { if (!cancelled) setQr(url); });
-    return () => { cancelled = true; };
+    if (world?.joinUrl)
+      import("qrcode")
+        .then(({ default: QRCode }) =>
+          QRCode.toDataURL(world.joinUrl, {
+            width: 360,
+            margin: 4,
+            errorCorrectionLevel: "M",
+          }),
+        )
+        .then((url) => {
+          if (!cancelled) setQr(url);
+        });
+    return () => {
+      cancelled = true;
+    };
   }, [world?.joinUrl]);
   return (
     <a
@@ -135,10 +146,7 @@ export function Qr({ world, small = false }) {
       <span className="ticket-top">
         <Ticket size={14} /> PLAYER PASS
       </span>
-      <img
-        src={qr || undefined}
-        alt="QR code to join the queue"
-      />
+      <img src={qr || undefined} alt="QR code to join the queue" />
       <strong>Scan to join</strong>
       <span
         className="join-url"
@@ -252,13 +260,33 @@ export function Display({ world: w, online }) {
                 <strong>Game paused</strong>
               </div>
             )}
-            {w?.king && w.people[w.king] && (
-              <div className="king-honour" aria-label="Cat King">
-                <Avatar a={w.people[w.king].avatar} size={66} crown />
-                <div>
-                  <span><Crown size={13} /> CAT KING</span>
-                  <strong>{w.people[w.king].name}</strong>
-                </div>
+            {(w?.queen || w?.king) && (
+              <div className="crown-honours">
+                {w?.queen && w.people[w.queen] && (
+                  <div
+                    className="king-honour queen-honour"
+                    aria-label="Cat Queen"
+                  >
+                    <Avatar a={w.people[w.queen].avatar} size={66} crown />
+                    <div>
+                      <span>
+                        <Crown size={13} /> CAT QUEEN
+                      </span>
+                      <strong>{w.people[w.queen].name}</strong>
+                    </div>
+                  </div>
+                )}
+                {w?.king && w.people[w.king] && (
+                  <div className="king-honour" aria-label="Cat King">
+                    <Avatar a={w.people[w.king].avatar} size={66} crown />
+                    <div>
+                      <span>
+                        <Crown size={13} /> CAT KING
+                      </span>
+                      <strong>{w.people[w.king].name}</strong>
+                    </div>
+                  </div>
+                )}
               </div>
             )}
             {phase === "Finished" && <Podium w={w} />}
